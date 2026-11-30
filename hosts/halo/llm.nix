@@ -21,6 +21,7 @@ let
   flux2Dir = "${modelCache}/models--city96--FLUX.2-dev-gguf/snapshots/ade5d688ddab0d9cf4a5b01bf4321e01c115020d";
   flux2VaeDir = "${modelCache}/models--Comfy-Org--flux2-dev/snapshots/ed33133cd56476eac818c0943b6f9419b3e4a3a1";
   mistralSmall32Dir = "${modelCache}/models--unsloth--Mistral-Small-3.2-24B-Instruct-2506-GGUF/snapshots/b750ec2299225e492f1bd27cab88a0a595fa848f";
+  inklingDir = "${modelCache}/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1";
 
   gufoPackage = inputs.gufo.packages.x86_64-linux.default;
   gufo = lib.getExe gufoPackage;
@@ -158,6 +159,40 @@ let
         out = [ "text" ];
         tools = true;
         context = 131072;
+      };
+    };
+
+    # Thinking Machines' 26B looped MoE (5.4B effective), built into Gufo
+    # since v0.37.0 — no extension. Gufo's guide prescribes Unsloth's
+    # UD-Q4_K_XL (it keeps the checkpoint's native NVFP4 experts) plus the
+    # root DSpark drafter and BF16 projector; pass the root
+    # dspark-...-Q8_0.gguf, not the _Old one (extension-era). The drafter
+    # returns exactly the AR tokens, 47 → 59 tok/s on prose. Native 1M
+    # context is mapped on demand (32 KiB/token for the eight global
+    # attention visits, only as conversations grow). Sampler stays at
+    # gufo's default, which is the upstream generation_config (temp 1, no
+    # truncation). Thinking left on at the template default (effort high);
+    # the model cannot fully switch it off. --max-request-bytes is
+    # serve-level: the 8 MiB default would 413 Open WebUI's base64 image
+    # attachments.
+    "gufo/Inkling-2-Mini-DSpark" = {
+      checkEndpoint = "/ready";
+      cmd = ''
+        ${gufo} serve
+        --host 127.0.0.1 --port ''${PORT} --sessions 1
+        --max-request-bytes 268435456
+        llm
+        --model ${inklingDir}/Inkling-2-Mini-UD-Q4_K_XL.gguf
+        --mmproj ${inklingDir}/mmproj-BF16.gguf
+        --dspark-model ${inklingDir}/dspark-Inkling-2-Mini-Q8_0.gguf
+        --served-model-name gufo/Inkling-2-Mini-DSpark
+        --context 1048576
+      '';
+      capabilities = {
+        "in" = [ "text" "image" ];
+        out = [ "text" ];
+        tools = true;
+        context = 1048576;
       };
     };
 
@@ -425,6 +460,7 @@ let
           u = "gufo/Qwen3.8-27B-DFlash2";
           uf = "gufo/Qwen3.8-Flash-Next-MTP";
           ud = "gufo/DeepSeek-V4-Flash-DSpark";
+          ink = "gufo/Inkling-2-Mini-DSpark";
           ua = "gufo/Qwen3-ASR-1.7B";
           utb = "gufo/Qwen3-TTS-12Hz-1.7B-Base";
           utc = "gufo/Qwen3-TTS-12Hz-1.7B-CustomVoice";
@@ -452,6 +488,9 @@ let
           "gufo-qwen38" = "u & e";
           "gufo-flash-next" = "uf";
           "gufo-deepseek" = "ud";
+          # ~18 GiB of weights (main + projector + drafter): the embedder
+          # fits beside it within the pair budget.
+          "gufo-inkling" = "ink & e";
           "gufo-asr" = "ua & e";
           "gufo-tts-base" = "utb & e";
           "gufo-tts-custom-voice" = "utc & e";

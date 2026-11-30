@@ -19,6 +19,7 @@ over Tailscale).
 | `gufo/Qwen3.8-27B-DFlash2` | Gufo chat | 262,144 | text/image → text | adaptive DFlash2 |
 | `gufo/Qwen3.8-Flash-Next-MTP` | Gufo chat | 131,072 | text/image → text | adaptive MTP |
 | `gufo/DeepSeek-V4-Flash-DSpark` | Gufo chat | 262,144 | text → text | DSpark |
+| `gufo/Inkling-2-Mini-DSpark` | Gufo chat | 1,048,576 | text/image → text | DSpark |
 | `gufo/Qwen3-ASR-1.7B` | Gufo transcription | 1,024/chunk | audio → text | — |
 | `gufo/Qwen3-TTS-12Hz-1.7B-Base` | Gufo speech | 4,096 | text/reference audio → audio | — |
 | `gufo/Qwen3-TTS-12Hz-1.7B-CustomVoice` | Gufo speech | 4,096 | text → audio | — |
@@ -40,8 +41,8 @@ can enable it with `reasoning_effort` on an individual request. Flash-Next is
 left at Gufo's model-template default: thinking on, `xhigh` effort, and prior
 reasoning preserved. DeepSeek is likewise left at its template default.
 
-See the [pinned Gufo model guides](https://github.com/gufo-org/gufo/tree/982bffea86fd5568759a420c4808c5b2123161c8/docs/models),
-[pinned Gufo server contract](https://github.com/gufo-org/gufo/blob/982bffea86fd5568759a420c4808c5b2123161c8/docs/SERVER.md),
+See the [pinned Gufo model guides](https://github.com/gufo-org/gufo/tree/38029d0a3ae37bc2beda6481e7276a8828891c86/docs/models),
+[pinned Gufo server contract](https://github.com/gufo-org/gufo/blob/38029d0a3ae37bc2beda6481e7276a8828891c86/docs/SERVER.md),
 [Qwen3.6 model card](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF),
 [Qwen3.8 model card](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF),
 [Qwen3.8 TURBO model card](https://huggingface.co/DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF),
@@ -199,6 +200,19 @@ hf download antirez/deepseek-v4-gguf \
   --revision e7f04037032990db0346398d249baf9fb9df1ccc
 ```
 
+### Inkling 2 Mini target, vision projector, and DSpark drafter
+
+```sh
+hf download unsloth/Inkling-2-Mini-GGUF \
+  Inkling-2-Mini-UD-Q4_K_XL.gguf mmproj-BF16.gguf dspark-Inkling-2-Mini-Q8_0.gguf \
+  --revision 8078d149286eec7193795413b9e0643da6d11fa1
+```
+
+Gufo includes Inkling 2 Mini natively since v0.37.0. The repo's root files
+are the mainline `inkling2_loop` layout since the 2026-11-23 reorg; the
+`_Old` DSpark file serves only the retired community extension and must not
+be used with the built-in.
+
 ### Qwen3 ASR and all supported Qwen3 TTS variants
 
 Gufo supports ASR 1.7B and the 12 Hz TTS 1.7B Base, CustomVoice, and
@@ -277,6 +291,9 @@ test -f "$cache/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/38bb39ee97821
 test -f "$cache/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/38bb39ee97821de2c9009abb7e93950eec396e66/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf"
 test -f "$cache/models--antirez--deepseek-v4-gguf/snapshots/1cd7b564460821938add0475a60b942c409295e0/DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf"
 test -f "$cache/models--antirez--deepseek-v4-gguf/snapshots/e7f04037032990db0346398d249baf9fb9df1ccc/DeepSeek-V4-Flash-DSpark-support-0731.gguf"
+test -f "$cache/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf"
+test -f "$cache/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/mmproj-BF16.gguf"
+test -f "$cache/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/dspark-Inkling-2-Mini-Q8_0.gguf"
 test -f "$cache/models--Qwen--Qwen3-ASR-1.7B/snapshots/7278e1e70fe206f11671096ffdd38061171dd6e5/config.json"
 test -f "$cache/models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/snapshots/fd4b254389122332181a7c3db7f27e918eec64e3/config.json"
 test -f "$cache/models--Qwen--Qwen3-TTS-12Hz-1.7B-CustomVoice/snapshots/0c0e3051f131929182e2c023b9537f8b1c68adfe/config.json"
