@@ -128,7 +128,11 @@ in
 
       # Capabilities default to on when unset; listed so the native builtin
       # tools (generate_image, edit_image, search_web) are explicitly allowed.
+      # defaultFeatureIds turns the chat's web search toggle on by default; it
+      # only fills models whose own meta lacks the key, so a model edited and
+      # saved in the Admin UI needs Web Search ticked under Default Features.
       DEFAULT_MODEL_METADATA = builtins.toJSON {
+        defaultFeatureIds = [ "web_search" ];
         capabilities = {
           file_upload = true;
           web_search = true;
