@@ -20,6 +20,7 @@ over Tailscale).
 | `gufo/Qwen3.8-Flash-Next-MTP` | Gufo chat | 131,072 | text/image → text | adaptive MTP |
 | `gufo/DeepSeek-V4-Flash-DSpark` | Gufo chat | 262,144 | text → text | DSpark |
 | `gufo/Inkling-2-Mini-DSpark` | Gufo chat | 1,048,576 | text/image → text | DSpark |
+| `gufo/Qwen4-35B-A3B-DFlash2` | Gufo chat | 1,048,576 | text/image → text | adaptive DFlash2 |
 | `gufo/Qwen3-ASR-1.7B` | Gufo transcription | 1,024/chunk | audio → text | — |
 | `gufo/Qwen3-TTS-12Hz-1.7B-Base` | Gufo speech | 4,096 | text/reference audio → audio | — |
 | `gufo/Qwen3-TTS-12Hz-1.7B-CustomVoice` | Gufo speech | 4,096 | text → audio | — |
@@ -41,8 +42,8 @@ can enable it with `reasoning_effort` on an individual request. Flash-Next is
 left at Gufo's model-template default: thinking on, `xhigh` effort, and prior
 reasoning preserved. DeepSeek is likewise left at its template default.
 
-See the [pinned Gufo model guides](https://github.com/gufo-org/gufo/tree/38029d0a3ae37bc2beda6481e7276a8828891c86/docs/models),
-[pinned Gufo server contract](https://github.com/gufo-org/gufo/blob/38029d0a3ae37bc2beda6481e7276a8828891c86/docs/SERVER.md),
+See the [pinned Gufo model guides](https://github.com/gufo-org/gufo/tree/626363487f5ea01633233bda319973f225e85d40/docs/models),
+[pinned Gufo server contract](https://github.com/gufo-org/gufo/blob/626363487f5ea01633233bda319973f225e85d40/docs/server.md),
 [Qwen3.6 model card](https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF),
 [Qwen3.8 model card](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF),
 [Qwen3.8 TURBO model card](https://huggingface.co/DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF),
@@ -68,7 +69,9 @@ ANDed into every set except DeepSeek and MiniMax H3. It may therefore stay
 resident (about 4.3 GiB of Q8 weights plus a small KV cache) beside any chat,
 image, or speech workload, and it is evicted only when one of those two large
 routes loads. It is never preloaded. The Gemma + Qwen Image measurement above
-was taken before the embedder existed.
+was taken before the embedder existed. `gufo-qwen4 = "u4 & e"` (~35 GiB of
+Qwen4 files plus the embedder inside the 87 GiB pair budget in
+`halo-dual-model-memory.md`) is estimated from file sizes, not measured.
 
 `FLUX.2-dev` (served by stable-diffusion.cpp's `sd-server`) has its own set,
 `f2 & e`: its Q8 transformer and Q8 Mistral text encoder are about 57 GiB
@@ -213,6 +216,32 @@ are the mainline `inkling2_loop` layout since the 2026-11-23 reorg; the
 `_Old` DSpark file serves only the retired community extension and must not
 be used with the built-in.
 
+### Qwen4 35B-A3B target shards, vision projector, and DFlash2 drafter
+
+```sh
+hf download unsloth/Qwen4-35B-A3B-GGUF \
+  --revision 400b9113d44de8dfb8541a690aebbeaf8f597d3b \
+  --include 'UD-Q4_K_XL/*'
+
+hf download unsloth/Qwen4-35B-A3B-GGUF mmproj-BF16.gguf \
+  --revision 400b9113d44de8dfb8541a690aebbeaf8f597d3b
+
+hf download gufo-org/Qwen4-35B-A3B-DFlash2-GGUF \
+  Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf \
+  --revision 66d7eb473e4a26ce6331e7cf78a2551b439e341a
+```
+
+Gufo includes this model natively — the flake-pinned revision builds it — and
+those two revisions are Gufo's own pins from
+`src/models/qwen4_35b_a3b/models.lock.json`, not the repos' current heads.
+That is 37.4 GB of UD-Q4_K_XL target shards, a 0.9 GB BF16 projector and a
+0.24 GB drafter; the drafter is Apache-2.0, converted from RadixArk's DFlash2
+by Gufo's own tooling. Gufo is given shard 1 and discovers shard 2. Its
+optional `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf` is not configured: DFlash2 is
+faster on short and code-heavy answers, which is what this gateway serves. Keep
+the shard download separate — current `hf` versions ignore `--include` whenever
+explicit filenames are also supplied.
+
 ### Qwen3 ASR and all supported Qwen3 TTS variants
 
 Gufo supports ASR 1.7B and the 12 Hz TTS 1.7B Base, CustomVoice, and
@@ -294,6 +323,9 @@ test -f "$cache/models--antirez--deepseek-v4-gguf/snapshots/e7f04037032990db0346
 test -f "$cache/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-Q4_K_XL.gguf"
 test -f "$cache/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/mmproj-BF16.gguf"
 test -f "$cache/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1/dspark-Inkling-2-Mini-Q8_0.gguf"
+test -f "$cache/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf"
+test -f "$cache/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b/mmproj-BF16.gguf"
+test -f "$cache/models--gufo-org--Qwen4-35B-A3B-DFlash2-GGUF/snapshots/66d7eb473e4a26ce6331e7cf78a2551b439e341a/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf"
 test -f "$cache/models--Qwen--Qwen3-ASR-1.7B/snapshots/7278e1e70fe206f11671096ffdd38061171dd6e5/config.json"
 test -f "$cache/models--Qwen--Qwen3-TTS-12Hz-1.7B-Base/snapshots/fd4b254389122332181a7c3db7f27e918eec64e3/config.json"
 test -f "$cache/models--Qwen--Qwen3-TTS-12Hz-1.7B-CustomVoice/snapshots/0c0e3051f131929182e2c023b9537f8b1c68adfe/config.json"

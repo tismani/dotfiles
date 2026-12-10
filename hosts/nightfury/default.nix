@@ -175,6 +175,7 @@
       "docker-desktop" # virtualisation.docker.enable is not available on nix-darwin
       "codex"
       "unsloth"
+      "rex-app"
     ];
 
     # Homebrew refuses to load formulae from third-party taps unless the tap

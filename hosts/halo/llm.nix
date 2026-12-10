@@ -22,6 +22,9 @@ let
   flux2VaeDir = "${modelCache}/models--Comfy-Org--flux2-dev/snapshots/ed33133cd56476eac818c0943b6f9419b3e4a3a1";
   mistralSmall32Dir = "${modelCache}/models--unsloth--Mistral-Small-3.2-24B-Instruct-2506-GGUF/snapshots/b750ec2299225e492f1bd27cab88a0a595fa848f";
   inklingDir = "${modelCache}/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1";
+  # Revisions are Gufo's own pins from src/models/qwen4_35b_a3b/models.lock.json.
+  qwen4Dir = "${modelCache}/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b";
+  qwen4DFlashDir = "${modelCache}/models--gufo-org--Qwen4-35B-A3B-DFlash2-GGUF/snapshots/66d7eb473e4a26ce6331e7cf78a2551b439e341a";
 
   gufoPackage = inputs.gufo.packages.x86_64-linux.default;
   gufo = lib.getExe gufoPackage;
@@ -186,6 +189,40 @@ let
         --mmproj ${inklingDir}/mmproj-BF16.gguf
         --dspark-model ${inklingDir}/dspark-Inkling-2-Mini-Q8_0.gguf
         --served-model-name gufo/Inkling-2-Mini-DSpark
+        --context 1048576
+      '';
+      capabilities = {
+        "in" = [ "text" "image" ];
+        out = [ "text" ];
+        tools = true;
+        context = 1048576;
+      };
+    };
+
+    # Qwen4 35B-A3B: 40-layer MoE (256 experts, 8 routed), the qwen4exp
+    # architecture Flash-Next uses. Built into Gufo since its December 7 2026
+    # merge — the flake-pinned rev already has it, so no input bump. DFlash2 is
+    # the guide's prescribed drafter (135 against 125 tok/s for one user on
+    # short answers; MTP is ~15% faster only on 30k-token summarising), and
+    # this drafter's Q4_K_M comes from gufo-org, not a third party as
+    # Flash-Next's does. Native 1,048,576-token context is mapped on demand:
+    # 10 full-attention layers (full_attention_interval 4 over 40) x 2 KV heads
+    # x 256 head width is about 20 KiB/token, so a full context is ~20 GiB of
+    # KV. Sampler and thinking stay at Gufo's defaults (thinking on, `high`
+    # effort), as on Inkling and Flash-Next. --max-request-bytes is serve-level:
+    # the 8 MiB default would 413 Open WebUI's base64 image attachments.
+    "gufo/Qwen4-35B-A3B-DFlash2" = {
+      checkEndpoint = "/ready";
+      cmd = ''
+        ${gufo} serve
+        --host 127.0.0.1 --port ''${PORT} --sessions 1
+        --max-request-bytes 268435456
+        llm
+        --model ${qwen4Dir}/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+        --mmproj ${qwen4Dir}/mmproj-BF16.gguf
+        --speculative dflash2
+        --dflash-model ${qwen4DFlashDir}/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf
+        --served-model-name gufo/Qwen4-35B-A3B-DFlash2
         --context 1048576
       '';
       capabilities = {
@@ -461,6 +498,7 @@ let
           uf = "gufo/Qwen3.8-Flash-Next-MTP";
           ud = "gufo/DeepSeek-V4-Flash-DSpark";
           ink = "gufo/Inkling-2-Mini-DSpark";
+          u4 = "gufo/Qwen4-35B-A3B-DFlash2";
           ua = "gufo/Qwen3-ASR-1.7B";
           utb = "gufo/Qwen3-TTS-12Hz-1.7B-Base";
           utc = "gufo/Qwen3-TTS-12Hz-1.7B-CustomVoice";
@@ -491,6 +529,10 @@ let
           # ~18 GiB of weights (main + projector + drafter): the embedder
           # fits beside it within the pair budget.
           "gufo-inkling" = "ink & e";
+          # ~35 GiB of files (33.75 GiB Q4 target shards + 0.84 GiB BF16
+          # projector + 0.22 GiB drafter): the embedder fits beside it inside
+          # the 87 GiB pair budget, leaving room for on-demand KV.
+          "gufo-qwen4" = "u4 & e";
           "gufo-asr" = "ua & e";
           "gufo-tts-base" = "utb & e";
           "gufo-tts-custom-voice" = "utc & e";
