@@ -18,8 +18,20 @@
 	    name = "mani";
       email = "tismani@protonmail.com";
     };
-    signing.format = null;
+    # SSH commit signing with the GitHub key (also registered on GitHub as a
+    # signing key, for the Verified badge). Points at the private key file, so
+    # it works without an agent; ssh-keygen -Y sign accepts either half.
+    signing = {
+      format = "ssh";
+      key = "~/.ssh/github.key";
+      signByDefault = true;
+    };
+    # Lets `git log --show-signature` verify our own signatures locally.
+    settings.gpg.ssh.allowedSignersFile = "~/.ssh/allowed_signers";
   };
+
+  home.file.".ssh/allowed_signers".text =
+    "tismani@protonmail.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGKFHtlCJMjKwqtK2xqN/WUB/Wf28d62w0dnTqC5zpe7\n";
 
   programs.direnv = {
     enable = true;

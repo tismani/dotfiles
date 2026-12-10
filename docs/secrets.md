@@ -78,6 +78,42 @@ as `qbittorrent/password`:
 nix run git+https://codeberg.org/feathecutie/qbittorrent_password -- --password '<password>'
 ```
 
+## SSH keys (secrets/ssh.yaml)
+
+SSH private keys for every host, decrypted by home-manager (as mani, not root)
+to `~/.ssh/<name>.key` on all three hosts — see `home/mani/programs/sops.nix`
+for the list and `home/mani/programs/ssh.nix` for which Host uses which.
+`github` is used for push/pull and to sign commits.
+
+```yaml
+hostinger: |
+  -----BEGIN OPENSSH PRIVATE KEY-----
+  …
+# …one top-level key per name: hostinger halo github
+```
+
+Add or replace a key from a file without opening an editor:
+
+```sh
+sops set secrets/ssh.yaml '["github"]' "$(jq -Rs . < github.key)"
+```
+
+Keys are multi-line; in `sops secrets/ssh.yaml` write them as `|` blocks.
+A missing key fails the whole decryption, so declare it in `sops.nix` only
+after it's in the file. To add a host's key: `sops set` it here, add the name
+to `sshKeys` in `sops.nix`, and its `.pub` + Host entry to `ssh.nix`.
+
+home-manager can't read the root-only SSH host key, so each host has a user
+age key at sops' default path (nightfury reuses the admin key). On halo/ajwa,
+once, before the first rebuild that includes `sops.nix`:
+
+```sh
+mkdir -p ~/.config/sops/age && age-keygen -o ~/.config/sops/age/keys.txt
+```
+
+Add the printed public key to `.sops.yaml` (`&mani_<host>`, listed in the
+`secrets/ssh.yaml` rule), then `sops updatekeys secrets/ssh.yaml` on nightfury.
+
 ## halo secret keys
 
 Declared in `hosts/halo/caddy.nix` and `hosts/halo/monitoring.nix`; must

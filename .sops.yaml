@@ -14,4 +14,11 @@ creation_rules:
   - path_regex: secrets/halo\.yaml$
     key_groups:
       - age: [ *mani, *halo ]
+  # SSH private keys, decrypted by home-manager as mani on every host.
+  # nightfury uses the admin key. halo/ajwa need their own user age key
+  # (~/.config/sops/age/keys.txt — mani can't read the root-only host key):
+  # add them as anchors above, list them here, then `sops updatekeys`.
+  - path_regex: secrets/ssh\.yaml$
+    key_groups:
+      - age: [ *mani ]
   # nightfury: add a host anchor above and a rule here once it has secrets.

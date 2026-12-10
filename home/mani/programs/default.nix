@@ -6,6 +6,7 @@
     ./starship.nix
     ./herdr.nix
     ./ssh.nix
+    ./sops.nix
     ./helix.nix
     ./omp.nix
     ./superfile.nix

@@ -28,7 +28,7 @@ User `mani`, checkout `~/dotfiles`, remote `https://github.com/tismani/dotfiles.
 - `modules/common/sops.nix` — sops-nix defaults (all hosts); `.sops.yaml` + `secrets/<host>.yaml` hold recipients and encrypted secrets. See `docs/secrets.md`.
 - `modules/programs/fish.nix` — fish shell + aliases (all hosts).
 - `home/mani/default.nix` — home-manager entry; imports the programs below.
-- `home/mani/programs/` — per-program user config (omp, ssh, kitty, helix, herdr, lazy (lazydocker + lazygit), starship, superfile, yt-dlp).
+- `home/mani/programs/` — per-program user config (omp, ssh, sops (SSH keys from `secrets/ssh.yaml`), kitty, helix, herdr, lazy (lazydocker + lazygit), starship, superfile, yt-dlp).
 - `home/mani/desktop/` — niri + noctalia, Linux-only, imported per-host.
 - `docs/` — per-host bootstrap plus `docs/halo-llm.md`, `docs/halo-dual-model-memory.md`, `docs/openwebui.md`, `docs/herdr-quickstart.md`, `docs/secrets.md`.
 
@@ -71,7 +71,7 @@ nixflix in `hosts/ajwa/media.nix`; every credential is a sops secret (see `docs/
 - Do NOT change `system.stateVersion` (halo `"25.11"`, ajwa `"26.05"`, home `"24.11"`) or overwrite `hosts/halo/hardware-configuration.nix` (see `docs/halo-bootstrap.md`).
 - Platform-conditional code uses `pkgs.stdenv.hostPlatform.isDarwin` (see `home/mani/programs/omp.nix`, `home/mani/programs/ssh.nix`, `modules/programs/fish.nix`); guard new OS-specific config the same way.
 - Hard-coded LAN IP `10.1.3.246` appears in `home/mani/programs/ssh.nix` (halo Host) and `hosts/halo/llm.nix` (Lemonade `allowedOrigins`) — update together if halo's address changes.
-- SSH private keys are NOT in-repo (Bitwarden-managed; only `.pub` under `home/mani/programs/ssh.nix`). Never add private keys/tokens/secrets.
+- SSH private keys live only sops-encrypted in `secrets/ssh.yaml`, decrypted to `~/.ssh/<name>.key` by `home/mani/programs/sops.nix` (`.pub` halves are in `home/mani/programs/ssh.nix`). Never add a plaintext private key/token/secret.
 - Secrets go only in sops (`secrets/<host>.yaml`), referenced via `config.sops.secrets.<name>.path` (nixflix: `{ _secret = …; }`) — never as plaintext in `.nix`, which lands in the world-readable store.
 - Stylix themes everything Dracula; `home/mani/programs/herdr.nix` hand-matches it (no stylix herdr target) — keep in sync.
 - `home/mani/default.nix` sets `home.homeDirectory` via `lib.mkDefault "/home/mani"`; nightfury overrides with `lib.mkForce "/Users/mani"`.
