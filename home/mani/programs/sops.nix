@@ -6,7 +6,7 @@ let
   # Every SSH private key, decrypted to ~/.ssh/<name>.key. ssh.nix points each
   # Host at these; the public halves are home.file entries there. Each name
   # must exist in secrets/ssh.yaml, or decryption fails as a whole.
-  sshKeys = [ "hostinger" "halo" "github" ];
+  sshKeys = [ "hostinger" "halo" "github" "trex" ];
 in {
   sops = {
     defaultSopsFile = ../../../secrets/ssh.yaml;

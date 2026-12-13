@@ -11,6 +11,12 @@
   stylix = {
     enable = true;
 
+    # Stylix master still reports release 26.11 while nixpkgs/home-manager/
+    # nix-darwin unstable are 27.05, so every build warns about a version
+    # mismatch. All inputs track unstable on purpose; drop this once stylix
+    # bumps its release.
+    enableReleaseChecks = false;
+
     # Dracula base16 palette from the tinted-theming collection. Setting this
     # explicitly means stylix does not need a wallpaper to derive colors.
     base16Scheme = "${pkgs.base16-schemes}/share/themes/dracula.yaml";
@@ -41,4 +47,9 @@
     # Semi-transparent terminal background (kitty had background_opacity 0.9).
     opacity.terminal = 0.9;
   };
+
+  # Stylix's river target still sets home-manager's renamed
+  # `wayland.windowManager.river.settings` (now `river-classic`), which warns
+  # on every build. We don't use river; disable the target to silence it.
+  home-manager.sharedModules = [{ stylix.targets.river.enable = false; }];
 }

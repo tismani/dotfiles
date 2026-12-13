@@ -6,6 +6,7 @@
   home.file.".ssh/halo.pub".text = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGrXTBSu8Qc25QC+4Y5Lk0mwzOlF9xTZBCKqjhpFYSRI\n";
   home.file.".ssh/hostinger.pub".text = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBJB31gq6Jv0QwEOs23AGjAif3i7wkTtrXi/jf2BXxoW\n";
   home.file.".ssh/github.pub".text = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGKFHtlCJMjKwqtK2xqN/WUB/Wf28d62w0dnTqC5zpe7\n";
+  home.file.".ssh/trex.pub".text = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDTFI0qYCxAPCU1xTVOqfozr7ixRru4unTuz/Kp0HlGU\n";
 
   programs.ssh = {
     enable = true;
@@ -62,6 +63,14 @@
         HostName = "195.35.22.19";
         User = "mani";
         IdentityFile = "~/.ssh/hostinger.key";
+        IdentitiesOnly = true;
+      };
+
+      # TrueNAS, over Tailscale (MagicDNS name ts-trex).
+      trex = {
+        HostName = "ts-trex";
+        User = "truenas_admin";
+        IdentityFile = "~/.ssh/trex.key";
         IdentitiesOnly = true;
       };
     };
