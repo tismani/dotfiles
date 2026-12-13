@@ -20,23 +20,26 @@
       then "sudo darwin-rebuild switch --flake ~/dotfiles"
       else "sudo nixos-rebuild switch --flake ~/dotfiles";
     } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-      # Build on halo (not the macOS host) over Tailscale (MagicDNS name ts-halo):
-      # rsync the working tree, then switch.
-      # Builds what's in ~/dotfiles here, including uncommitted changes.
-      # rsync skips .git, so the remote clone's index doesn't know new files and
-      # flakes ignore untracked files; `git add -A` there makes them visible.
-      # -t gives sudo a TTY to prompt for the password on.
-      rebuild-halo =
-      "rsync -az --delete --exclude .git --exclude result ~/dotfiles/ mani@ts-halo:~/dotfiles/ && ssh -t mani@ts-halo 'cd ~/dotfiles && git add -A && sudo nixos-rebuild switch --flake ~/dotfiles#halo'";
-      # Same as rebuild-halo, for ajwa, over Tailscale (MagicDNS name ts-ajwa).
-      rebuild-ajwa =
-      "rsync -az --delete --exclude .git --exclude result ~/dotfiles/ mani@ts-ajwa:~/dotfiles/ && ssh -t mani@ts-ajwa 'cd ~/dotfiles && git add -A && sudo nixos-rebuild switch --flake ~/dotfiles#ajwa'";
+      # Build on the host itself (not the macOS host); see rebuild-remote below.
+      rebuild-halo = "rebuild-remote halo";
+      rebuild-ajwa = "rebuild-remote ajwa";
     };
     interactiveShellInit = ''
       set fish_greeting # Disable greeting
       starship init fish | source
       zoxide init fish | source
       direnv hook fish | source
+    '' + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+
+      # rsync the working tree (incl. uncommitted changes) to <host> over
+      # Tailscale (MagicDNS name ts-<host>), then run the switch in a herdr
+      # pane there (./rebuild-remote.sh) so it keeps going when nightfury's
+      # lid closes. -t gives herdr's TUI (and sudo's prompt) a TTY.
+      function rebuild-remote --argument-names host
+        rsync -az --delete --exclude .git --exclude result ~/dotfiles/ mani@ts-$host:~/dotfiles/
+        and ssh -t mani@ts-$host "bash ~/dotfiles/modules/programs/rebuild-remote.sh $host"
+      end
+    '' + ''
 
       # The SSH kitten installs Kitty's terminfo on the remote host.
       # Keep ordinary SSH in other terminals and if kitten is unavailable.

@@ -63,7 +63,7 @@ nixflix in `hosts/ajwa/media.nix`; every credential is a sops secret (see `docs/
   - ajwa: `nix build .#nixosConfigurations.ajwa.config.system.build.toplevel`
   - Shared-module edits (`modules/`, `home/`) → build all hosts.
 - NEVER run activation (`darwin-rebuild switch`, `nixos-rebuild switch`, or the fish `rebuild`/`rebuild-halo`/`rebuild-ajwa` aliases) unless explicitly asked — it mutates the live machine.
-- Human workflow: fish `rebuild` (per-host switch, defined in `modules/programs/fish.nix`); `rebuild-halo` / `rebuild-ajwa` (macOS: rsyncs `~/dotfiles` to that host, runs `git add -A` there — rsync skips `.git` and flakes ignore untracked files — then builds and switches there).
+- Human workflow: fish `rebuild` (per-host switch, defined in `modules/programs/fish.nix`); `rebuild-halo` / `rebuild-ajwa` (macOS: `rebuild-remote <host>` rsyncs `~/dotfiles` there, then `modules/programs/rebuild-remote.sh` runs `git add -A` — rsync skips `.git` and flakes ignore untracked files — and starts the switch in a herdr pane on that host so it survives the SSH session; reattach with `ssh -t ts-<host> herdr`).
 - `nix flake update` is NOT routine — keep the checked-in `flake.lock`.
 
 ## Conventions / landmines
