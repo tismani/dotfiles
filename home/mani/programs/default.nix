@@ -10,6 +10,7 @@
     ./helix.nix
     ./omp.nix
     ./opencode.nix
+    ./claude-halo.nix
     ./superfile.nix
     ./lazy.nix
   ];

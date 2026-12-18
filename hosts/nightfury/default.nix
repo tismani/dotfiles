@@ -221,6 +221,7 @@
   };
   home-manager.users.mani.home.homeDirectory = lib.mkForce "/Users/mani";
   home-manager.users.mani.programs.opencode.enable = true;
+  home-manager.users.mani.programs.claude-halo.enable = true;
 
   # Terminal stores fonts as archived NSFont objects, so a plain FontSize
   # preference has no effect. Preserve the profiles and resize their fonts.

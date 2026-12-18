@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, config, ... }:
 
 let
   inherit (import ../../../hosts/halo/chat-models.nix) qwen4 chatModels;
@@ -33,4 +33,23 @@ in
   # stylix targets cli.
   programs.opencode.cli.theme.name = "rosepine";
   programs.opencode.tui = lib.mkForce { };
+
+  # Session sidebar hidden, as set in the TUI. cli.json is force-
+  # overwritten on every switch (below), so TUI-side tweaks don't survive
+  # a rebuild — declarative prefs have to live here.
+  programs.opencode.cli.session.sidebar = "hide";
+
+  # OpenCode 2 rewrites cli.json whenever a setting changes in the TUI,
+  # replacing the store symlink with a drifted regular file. flake.nix
+  # sets home-manager.backupFileExtension = "backup", which moves such a
+  # file aside once — but the next drift collides with the stale .backup
+  # and activation aborts before changing anything. force skips that
+  # collision check for this path; activation still moves the drifted
+  # file to cli.json.backup (replacing the stale one) before linking.
+  # Gated as a whole attrset, not at the leaf: a leaf-level mkIf would
+  # still create the key, and on ajwa (module off → no source defined)
+  # the empty entry fails evaluation.
+  xdg.configFile = lib.mkIf config.programs.opencode.enable {
+    "opencode/cli.json".force = true;
+  };
 }

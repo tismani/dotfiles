@@ -15,8 +15,11 @@
 
   sops.defaultSopsFile = ../../secrets/halo.yaml;
 
-  # opencode talks to llama-swap on loopback (home/mani/programs/opencode.nix).
+  # opencode talks to llama-swap on loopback (home/mani/programs/opencode.nix);
+  # claude-halo does the same for Claude Code, over its Anthropic route
+  # (home/mani/programs/claude-halo.nix).
   home-manager.users.mani.programs.opencode.enable = true;
+  home-manager.users.mani.programs.claude-halo.enable = true;
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
