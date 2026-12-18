@@ -1,7 +1,7 @@
 { pkgs, lib, ... }:
 
 let
-  inherit (import ../../../hosts/halo/chat-models.nix) gemma chatModels;
+  inherit (import ../../../hosts/halo/chat-models.nix) qwen4 chatModels;
 
   # nightfury goes through Caddy over Tailscale (hosts/halo/caddy.nix), like
   # OMP; on halo itself, hit llama-swap on loopback so it works without
@@ -14,7 +14,7 @@ in
 {
   # Off by default; enabled per host (nightfury, halo), not on ajwa.
   programs.opencode.settings = {
-    model = "halo/${gemma}";
+    model = "halo/${qwen4}";
     provider.halo = {
       npm = "@ai-sdk/openai-compatible";
       name = "Halo (llama-swap)";
@@ -25,9 +25,12 @@ in
     };
   };
 
-  # Stylix's opencode target still sets the theme in tui.json, which
-  # OpenCode 2 ignores (and home-manager warns about); point cli.json at the
-  # stylix theme it generates instead. Drop once stylix targets cli.
-  programs.opencode.cli.theme = "stylix";
+  # Rosepine is an opencode 2 built-in theme. The stylix-generated theme
+  # can't be used: its flat format predates opencode 2's base/light/dark
+  # theme schema, and cli.json wants theme as { name = ...; } — a bare
+  # string is silently ignored. Keep the tui mkForce (stylix's opencode
+  # target still sets tui.theme, which opencode 2 ignores); drop once
+  # stylix targets cli.
+  programs.opencode.cli.theme.name = "rosepine";
   programs.opencode.tui = lib.mkForce { };
 }
