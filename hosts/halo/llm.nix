@@ -233,6 +233,38 @@ let
       };
     };
 
+    # Same model with 3 sessions for parallel/agent work: gufo batches them
+    # (execution_plan batched-w2/w3). Measured at 512-token completions, 1/2/3
+    # concurrent: ~85 / ~125 / ~156 tok/s aggregate, against the
+    # single-session entry's ~86 / ~88 / ~91 (which queues) and the libstrix
+    # vLLM route's ~60 / ~88 / ~104 (removed for losing at every concurrency).
+    # Context is capped at 524288 per session: KV is mapped on
+    # demand at ~20 KiB/token, so all three sessions full is ~30 GiB on top of
+    # the ~37.6 GiB measured resident (~72 GiB with the embedder, inside the
+    # 87 GiB budget). 3 x 1M would be ~98 GiB and OOM mid-request. Stress
+    # test, three ~508K-token prompts at once: peak 59.4 GiB GTT, no errors.
+    "gufo/Qwen4-35B-A3B-DFlash2-x3" = {
+      checkEndpoint = "/ready";
+      cmd = ''
+        ${gufo} serve
+        --host 127.0.0.1 --port ''${PORT} --sessions 3
+        --max-request-bytes 268435456
+        llm
+        --model ${qwen4Dir}/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+        --mmproj ${qwen4Dir}/mmproj-BF16.gguf
+        --speculative dflash2
+        --dflash-model ${qwen4DFlashDir}/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf
+        --served-model-name gufo/Qwen4-35B-A3B-DFlash2-x3
+        --context 524288
+      '';
+      capabilities = {
+        "in" = [ "text" "image" ];
+        out = [ "text" ];
+        tools = true;
+        context = 524288;
+      };
+    };
+
     "gufo/DeepSeek-V4-Flash-DSpark" = {
       checkEndpoint = "/ready";
       cmd = ''
@@ -499,6 +531,7 @@ let
           ud = "gufo/DeepSeek-V4-Flash-DSpark";
           ink = "gufo/Inkling-2-Mini-DSpark";
           u4 = "gufo/Qwen4-35B-A3B-DFlash2";
+          u4x3 = "gufo/Qwen4-35B-A3B-DFlash2-x3";
           ua = "gufo/Qwen3-ASR-1.7B";
           utb = "gufo/Qwen3-TTS-12Hz-1.7B-Base";
           utc = "gufo/Qwen3-TTS-12Hz-1.7B-CustomVoice";
@@ -533,6 +566,9 @@ let
           # projector + 0.22 GiB drafter): the embedder fits beside it inside
           # the 87 GiB pair budget, leaving room for on-demand KV.
           "gufo-qwen4" = "u4 & e";
+          # Same files as gufo-qwen4 plus up to ~30 GiB of on-demand KV
+          # (3 x 512K): ~72 GiB worst case with the embedder.
+          "gufo-qwen4-x3" = "u4x3 & e";
           "gufo-asr" = "ua & e";
           "gufo-tts-base" = "utb & e";
           "gufo-tts-custom-voice" = "utc & e";

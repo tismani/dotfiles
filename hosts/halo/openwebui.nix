@@ -24,6 +24,7 @@ let
     "gufo/DeepSeek-V4-Flash-DSpark"
     "gufo/Inkling-2-Mini-DSpark"
     "gufo/Qwen4-35B-A3B-DFlash2"
+    "gufo/Qwen4-35B-A3B-DFlash2-x3"
     "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF"
   ];
 

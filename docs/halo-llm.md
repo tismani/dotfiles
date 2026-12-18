@@ -21,6 +21,7 @@ over Tailscale).
 | `gufo/DeepSeek-V4-Flash-DSpark` | Gufo chat | 262,144 | text → text | DSpark |
 | `gufo/Inkling-2-Mini-DSpark` | Gufo chat | 1,048,576 | text/image → text | DSpark |
 | `gufo/Qwen4-35B-A3B-DFlash2` | Gufo chat | 1,048,576 | text/image → text | adaptive DFlash2 |
+| `gufo/Qwen4-35B-A3B-DFlash2-x3` | Gufo chat, 3 batched sessions | 524,288 per session | text/image → text | adaptive DFlash2 |
 | `gufo/Qwen3-ASR-1.7B` | Gufo transcription | 1,024/chunk | audio → text | — |
 | `gufo/Qwen3-TTS-12Hz-1.7B-Base` | Gufo speech | 4,096 | text/reference audio → audio | — |
 | `gufo/Qwen3-TTS-12Hz-1.7B-CustomVoice` | Gufo speech | 4,096 | text → audio | — |

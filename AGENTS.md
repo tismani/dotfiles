@@ -38,7 +38,7 @@ User `mani`, checkout `~/dotfiles`, remote `https://github.com/tismani/dotfiles.
 - **Lemonade / lemond = NPU + TTS backend**, Nix-managed via `hardware.amd-npu` in `hosts/halo/llm.nix`, reachable `:13305`.
 - **Open WebUI** — NixOS service in `hosts/halo/openwebui.nix`, `0.0.0.0:8080`, talks to llama-swap directly on loopback (chat, Qwen-Image, Qwen3 embeddings, gufo ASR/TTS) plus a loopback SearXNG on `:8888`. `ENABLE_PERSISTENT_CONFIG=False`: Nix env wins over the Admin UI. MiniMax H3 video is an Open WebUI Tool (`hosts/halo/openwebui/minimax_video.py`) imported by hand. Secrets are generated on halo under `/var/lib/open-webui-secrets`. See `docs/openwebui.md`.
 - **OMP** (`home/mani/programs/omp.nix`, macOS-only) connects to **llama-swap directly** at `https://llm.halo.tismani.com/v1` (Caddy over Tailscale).
-- Host GPU/ROCm tooling: `amdgpu_top`, `vulkan-tools`, `lmstudio`, `podman` (the halogen model runs via podman inside llama-swap).
+- Host GPU/ROCm tooling: `amdgpu_top`, `vulkan-tools`, `lmstudio`. Podman stays enabled in `hosts/halo/configuration.nix` (rootless, subuid/subgid for `mani`), but no model uses it since Halogen and the libstrix vLLM route were removed; a podman-run model under llama-swap would need `path = [ "/run/wrappers" ];` on the unit (setuid `newuidmap`) and `--group-add keep-groups` instead of `--device-cgroup-rule` (rejected rootless).
 
 ## Add / remove a model
 
