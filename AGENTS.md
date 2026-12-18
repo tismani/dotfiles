@@ -18,6 +18,7 @@ User `mani`, checkout `~/dotfiles`, remote `https://github.com/tismani/dotfiles.
 - `hosts/halo/configuration.nix` — NixOS host entry; imports the halo modules below.
 - `hosts/halo/llm.nix` — llama-swap + Lemonade/NPU stack (see AI stack).
 - `hosts/halo/openwebui.nix` — Open WebUI + SearXNG; `hosts/halo/openwebui/` holds Open WebUI Tools.
+- `hosts/halo/chat-models.nix` — chat model list (`gemma`, `chatModels`) shared by Open WebUI and opencode.
 - `hosts/halo/caddy.nix` — Caddy (cloudflare DNS plugin) serving `<name>.halo.tismani.com` from one wildcard cert; token from sops `cloudflare/api_token` (`secrets/halo.yaml`). Add `<name> = <port>;` to `proxied`; needs a Cloudflare `*.halo.tismani.com` record (DNS only) → halo's Tailscale IP `100.76.51.89` (tailnet + shared users only; shared users limited to `halo:443` in the Tailscale policy). The plugin `hash` must be refreshed (fakeHash + build on halo) when its version changes.
 - `hosts/halo/monitoring.nix` — Prometheus (loopback :9090, 90d) + node_exporter (loopback :9100, `drm` for amdgpu) + Grafana (loopback :3000 → `grafana.halo.tismani.com`; admin password/secret key from sops `grafana/*`). Per-model llama.cpp metrics are scraped via `/upstream/<model>/metrics`; `upstream.ignorePaths` in `llm.nix` stops scrapes from loading models. Dashboards are provisioned read-only from `hosts/halo/grafana/llm.json` + pinned grafana.com 1860.
 - `hosts/halo/desktop.nix`, `hosts/halo/flatpak.nix`, `hosts/halo/power.nix` — host extras.
@@ -28,7 +29,7 @@ User `mani`, checkout `~/dotfiles`, remote `https://github.com/tismani/dotfiles.
 - `modules/common/sops.nix` — sops-nix defaults (all hosts); `.sops.yaml` + `secrets/<host>.yaml` hold recipients and encrypted secrets. See `docs/secrets.md`.
 - `modules/programs/fish.nix` — fish shell + aliases (all hosts).
 - `home/mani/default.nix` — home-manager entry; imports the programs below.
-- `home/mani/programs/` — per-program user config (omp, ssh, sops (SSH keys from `secrets/ssh.yaml`), kitty, helix, herdr, lazy (lazydocker + lazygit), starship, superfile, yt-dlp).
+- `home/mani/programs/` — per-program user config (omp, opencode, ssh, sops (SSH keys from `secrets/ssh.yaml`), kitty, helix, herdr, lazy (lazydocker + lazygit), starship, superfile, yt-dlp).
 - `home/mani/desktop/` — niri + noctalia, Linux-only, imported per-host.
 - `docs/` — per-host bootstrap plus `docs/halo-llm.md`, `docs/halo-dual-model-memory.md`, `docs/openwebui.md`, `docs/herdr-quickstart.md`, `docs/secrets.md`.
 
@@ -38,11 +39,12 @@ User `mani`, checkout `~/dotfiles`, remote `https://github.com/tismani/dotfiles.
 - **Lemonade / lemond = NPU + TTS backend**, Nix-managed via `hardware.amd-npu` in `hosts/halo/llm.nix`, reachable `:13305`.
 - **Open WebUI** — NixOS service in `hosts/halo/openwebui.nix`, `0.0.0.0:8080`, talks to llama-swap directly on loopback (chat, Qwen-Image, Qwen3 embeddings, gufo ASR/TTS) plus a loopback SearXNG on `:8888`. `ENABLE_PERSISTENT_CONFIG=False`: Nix env wins over the Admin UI. MiniMax H3 video is an Open WebUI Tool (`hosts/halo/openwebui/minimax_video.py`) imported by hand. Secrets are generated on halo under `/var/lib/open-webui-secrets`. See `docs/openwebui.md`.
 - **OMP** (`home/mani/programs/omp.nix`, macOS-only) connects to **llama-swap directly** at `https://llm.halo.tismani.com/v1` (Caddy over Tailscale).
+- **opencode** (`home/mani/programs/opencode.nix`) — `halo` provider pointing at llama-swap; enabled only on nightfury (`https://llm.halo.tismani.com/v1`) and halo (loopback `:9292`) via `home-manager.users.mani.programs.opencode.enable` in each host, off on ajwa. Models come from `hosts/halo/chat-models.nix` (opencode can't discover them). Theme is set in `cli.json` because stylix's opencode target still writes the ignored `tui.json`.
 - Host GPU/ROCm tooling: `amdgpu_top`, `vulkan-tools`, `lmstudio`. Podman stays enabled in `hosts/halo/configuration.nix` (rootless, subuid/subgid for `mani`), but no model uses it since Halogen and the libstrix vLLM route were removed; a podman-run model under llama-swap would need `path = [ "/run/wrappers" ];` on the unit (setuid `newuidmap`) and `--group-add keep-groups` instead of `--device-cgroup-rule` (rejected rootless).
 
 ## Add / remove a model
 
-1. Edit `hosts/halo/llm.nix`: the `models` attrset (a `let` binding; Prometheus scrapes every llama-server `--metrics` / gufo `llm` model in it automatically) AND the `routing.router.settings.matrix` `vars`/`sets` (residency). Chat models also go in `chatModels` in `hosts/halo/openwebui.nix`.
+1. Edit `hosts/halo/llm.nix`: the `models` attrset (a `let` binding; Prometheus scrapes every llama-server `--metrics` / gufo `llm` model in it automatically) AND the `routing.router.settings.matrix` `vars`/`sets` (residency). Chat models also go in `chatModels` in `hosts/halo/chat-models.nix` (feeds Open WebUI and opencode).
 2. Rebuild halo (reloads llama-swap).
 
 ## ajwa media stack

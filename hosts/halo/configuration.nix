@@ -15,6 +15,9 @@
 
   sops.defaultSopsFile = ../../secrets/halo.yaml;
 
+  # opencode talks to llama-swap on loopback (home/mani/programs/opencode.nix).
+  home-manager.users.mani.programs.opencode.enable = true;
+
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;

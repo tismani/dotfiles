@@ -6,6 +6,9 @@ keys:
   # Host keys: `ssh-keyscan -t ed25519 <host> | ssh-to-age`.
   - &ajwa age1nt49s6rgqvjhc89sgn2e0azt0zm20vqrlq5akp9kz4fev7gr6ywssxtdkc
   - &halo age15k9d4h87wx0ahp0hdl3plan0520a5eks970ureqspy4hwg4u8psqlrut5j
+  # User age keys for home-manager's sops (~/.config/sops/age/keys.txt).
+  - &mani_halo age1jl3hnx8q565znnt606d7aw0rq9n7kp8ggdnw8rtvm724cm8s45wsmy9qhl
+  - &mani_ajwa age14y8tqc3zss5jd24gmaj2rul6ehf473tfn4pvm7n6eqhdh45qjvzsp59zwx
 
 creation_rules:
   - path_regex: secrets/ajwa\.yaml$
@@ -20,5 +23,5 @@ creation_rules:
   # add them as anchors above, list them here, then `sops updatekeys`.
   - path_regex: secrets/ssh\.yaml$
     key_groups:
-      - age: [ *mani ]
+      - age: [ *mani, *mani_halo, *mani_ajwa ]
   # nightfury: add a host anchor above and a rule here once it has secrets.

@@ -9,6 +9,7 @@
     ./sops.nix
     ./helix.nix
     ./omp.nix
+    ./opencode.nix
     ./superfile.nix
     ./lazy.nix
   ];

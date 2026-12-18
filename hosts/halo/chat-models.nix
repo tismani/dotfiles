@@ -1,0 +1,25 @@
+# Chat-capable llama-swap routes, shared by Open WebUI (./openwebui.nix) and
+# opencode (home/mani/programs/opencode.nix): opencode can't discover models
+# from /v1/models, so both clients need the list spelled out. Keep in sync
+# with the `models` attrset in ./llm.nix. Image, speech, embedding and video
+# routes are deliberately absent: selecting one in a chat picker would send
+# /v1/chat/completions, which those Gufo servers reject.
+rec {
+  # The only chat model llama-swap keeps resident beside Qwen Image (matrix
+  # set gufo-image-gemma), hence the default in both clients.
+  gemma = "Gemma-4-26B-A4B-it-MTP-GGUF";
+
+  chatModels = [
+    gemma
+    "Qwen3.6-35B-A3B-MTP-GGUF"
+    "Qwen3.8-27B-GGUF"
+    "Qwen3.8-27B-TURBO-Fable-Cold-Fusion-MTP-GGUF"
+    "gufo/Qwen3.8-27B-DFlash2"
+    "gufo/Qwen3.8-Flash-Next-MTP"
+    "gufo/DeepSeek-V4-Flash-DSpark"
+    "gufo/Inkling-2-Mini-DSpark"
+    "gufo/Qwen4-35B-A3B-DFlash2"
+    "gufo/Qwen4-35B-A3B-DFlash2-x3"
+    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF"
+  ];
+}

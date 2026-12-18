@@ -7,26 +7,10 @@ let
   llamaSwap = "http://127.0.0.1:9292/v1";
   noKey = "none";
 
-  gemma = "Gemma-4-26B-A4B-it-MTP-GGUF";
-
-  # Chat-capable llama-swap routes. Keep in sync with llamaSwapConfig.models
-  # in ./llm.nix. Image, speech, embedding and video routes are deliberately
-  # absent: selecting one in the chat picker would send /v1/chat/completions,
-  # which those Gufo servers reject. They are wired below through Open WebUI's
+  # Chat routes live in ./chat-models.nix, shared with opencode. Image,
+  # speech, embedding and video routes are wired below through Open WebUI's
   # dedicated image, audio and RAG settings instead (video: ./openwebui/).
-  chatModels = [
-    gemma
-    "Qwen3.6-35B-A3B-MTP-GGUF"
-    "Qwen3.8-27B-GGUF"
-    "Qwen3.8-27B-TURBO-Fable-Cold-Fusion-MTP-GGUF"
-    "gufo/Qwen3.8-27B-DFlash2"
-    "gufo/Qwen3.8-Flash-Next-MTP"
-    "gufo/DeepSeek-V4-Flash-DSpark"
-    "gufo/Inkling-2-Mini-DSpark"
-    "gufo/Qwen4-35B-A3B-DFlash2"
-    "gufo/Qwen4-35B-A3B-DFlash2-x3"
-    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF"
-  ];
+  inherit (import ./chat-models.nix) gemma chatModels;
 
   imageModel = "gufo/Qwen-Image-2.1";
   # Only 1024x1024 text-to-image has been validated resident beside Gemma
