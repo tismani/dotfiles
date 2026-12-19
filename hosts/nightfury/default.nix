@@ -166,6 +166,7 @@
       "warp"
       "vlc"
       "claude"
+      "chatgpt"
       "bettertouchtool"
       "coconutbattery"
       "naps2"
