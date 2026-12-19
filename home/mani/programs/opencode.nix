@@ -3,6 +3,26 @@
 let
   inherit (import ../../../hosts/halo/chat-models.nix) qwen4 chatModels;
 
+  # Real per-route context windows, mirrored from the --ctx-size / --context
+  # on each server line in hosts/halo/llm.nix. For the two YaRN llama.cpp
+  # routes (Qwen3.6, Qwen3.8-27B) that's the 262144-token KV window, not the
+  # publisher ceiling their advertised capabilities.context carries. Missing
+  # entry = evaluation error, so a new chat model can't silently fall back to
+  # opencode's defaults.
+  contexts = {
+    "Gemma-4-26B-A4B-it-MTP-GGUF" = 262144;
+    "Qwen3.6-35B-A3B-MTP-GGUF" = 262144;
+    "Qwen3.8-27B-GGUF" = 262144;
+    "Qwen3.8-27B-TURBO-Fable-Cold-Fusion-MTP-GGUF" = 262144;
+    "gufo/Qwen3.8-27B-DFlash2" = 262144;
+    "gufo/Qwen3.8-Flash-Next-MTP" = 131072;
+    "gufo/DeepSeek-V4-Flash-DSpark" = 262144;
+    "gufo/Inkling-2-Mini-DSpark" = 1048576;
+    "gufo/Qwen4-35B-A3B-DFlash2" = 1048576;
+    "gufo/Qwen4-35B-A3B-DFlash2-x3" = 524288;
+    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF" = 1048576;
+  };
+
   # nightfury goes through Caddy over Tailscale (hosts/halo/caddy.nix), like
   # OMP; on halo itself, hit llama-swap on loopback so it works without
   # Tailscale. Only enabled on these two hosts, so isDarwin picks between them.
@@ -20,8 +40,19 @@ in
       name = "Halo (llama-swap)";
       # llama-swap is unauthenticated; the SDK only needs a non-empty key.
       options = { inherit baseURL; apiKey = "none"; };
-      # opencode can't discover models from /v1/models.
-      models = lib.genAttrs chatModels (name: { inherit name; });
+      # opencode can't discover models from /v1/models, and none of these ids
+      # are on models.dev, so without a limit each falls back to opencode's
+      # built-in 200K-context / 32K-output default: auto-compaction fires at
+      # ~184K even on routes serving 512K-1M, and every request carries
+      # max_completion_tokens: 32000. output stays at that default; the fix
+      # is the real context per route (see contexts above).
+      models = lib.genAttrs chatModels (name: {
+        inherit name;
+        limit = {
+          context = contexts.${name};
+          output = 32000;
+        };
+      });
     };
   };
 
