@@ -5,15 +5,37 @@
     enable = true;
 
     settings = {
-      # Stylix has no herdr target, so the theme is set by hand. "dracula" is a
-      # herdr built-in and matches modules/common/stylix.nix.
+      # home-manager generates config.toml as a read-only store symlink, so
+      # herdr's attempt to persist "onboarding = false" after first-run setup
+      # silently fails and the onboarding shows on every start. Declare it.
+      onboarding = false;
+
+      # Stylix has no herdr target, so the theme is set by hand: herdr's
+      # "rose-pine" built-in, darkened to a richer variant of the same base16
+      # palette used system-wide (modules/common/stylix.nix, base00 #191724).
       theme = {
-        name = "dracula";
-        # Let the outer terminal's background show through the sidebar and
-        # panels instead of painting them opaque, so stylix's
-        # opacity.terminal = 0.9 still applies inside herdr.
-        custom.panel_bg = "reset";
+        name = "rose-pine";
+
+        # A darker take on rosé pine. panel_bg was "reset" (transparent, so
+        # stylix's terminal opacity showed through), but that reads washed out
+        # over the wallpaper; a solid background ~20% darker than rosé pine's
+        # base gives a deeper canvas. The 0.9.x sidebar paints the focused row
+        # with active_row_bg and the navigate cursor with selection_bg (normal
+        # rows get no fill), and surface0 is the tab-bar/settings background —
+        # all darkened to sit on the new panel. Text and the iris accent stay
+        # at the rosé pine values for readability.
+        custom.panel_bg = "#14121d";      # base #191724, ~20% darker
+        custom.surface0 = "#1a1826";      # tab bar / settings background
+        custom.active_row_bg = "#221f33"; # focused row
+        custom.selection_bg = "#332f47";  # navigate cursor
       };
+
+      # nightfury's macOS login shell is still zsh — nix-darwin only manages
+      # UserShell for users in `knownUsers` and warns against adding the admin
+      # user — and herdr spawns panes with $SHELL otherwise. Pin fish so panes
+      # match kitty/Terminal.app, which force it explicitly too. halo/ajwa
+      # already have fish as their login shell; this keeps all hosts identical.
+      terminal.default_shell = "fish";
 
       # Equivalent of tmux's split-window -c "#{pane_current_path}": new panes,
       # tabs and workspaces inherit the current directory.

@@ -5,7 +5,7 @@
     enable = true;
 
     settings = {
-      # theme is set by stylix (Dracula).
+      # theme is set by stylix (Rosé Pine).
 
       editor = {
         line-number = "relative";

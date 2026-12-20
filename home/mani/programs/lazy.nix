@@ -3,11 +3,12 @@
 {
   programs.lazydocker = {
     enable = true;
-    # Dracula, hand-matched like herdr; stylix has no lazydocker target.
+    # Rosé Pine, hand-matched like herdr; stylix has no lazydocker target.
+    # Colours mirror the same base16 roles as before (accent, base03, base02).
     settings.gui.theme = {
-      activeBorderColor = [ "#bd93f9" "bold" ];
-      inactiveBorderColor = [ "#6272a4" ];
-      selectedLineBgColor = [ "#44475a" ];
+      activeBorderColor = [ "#c4a7e7" "bold" ];
+      inactiveBorderColor = [ "#6e6a86" ];
+      selectedLineBgColor = [ "#26233a" ];
     };
   };
 

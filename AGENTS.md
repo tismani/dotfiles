@@ -25,7 +25,7 @@ User `mani`, checkout `~/dotfiles`, remote `https://github.com/tismani/dotfiles.
 - `hosts/halo/hardware-configuration.nix` — generated per-machine; do not hand-edit.
 - `hosts/ajwa/configuration.nix` — NixOS host entry; imports `hosts/ajwa/power.nix` (no-sleep, own copy of halo's), `hosts/ajwa/media.nix` (nixflix: Prowlarr/Sonarr/Radarr/Jellyfin, qBittorrent/SABnzbd behind a WireGuard namespace, Recyclarr, Seerr, Maintainerr, plus nixpkgs Plex; see ajwa media stack), Tailscale (`sudo tailscale up` once), `hosts/ajwa/n8n.nix` (n8n in Docker on `:latest` — nixpkgs is too old for its DB; `docker-pull-latest` pulls and restarts updated containers on every switch; data in `/data/.state/n8n`; plus Stirling PDF on :8090, which n8n calls via the host port `http://192.168.100.171:8090` — container-to-container calls got 404s) and its generated `hardware-configuration.nix` (do not hand-edit).
 - `modules/common/default.nix` — nix settings, GC, system packages (all hosts).
-- `modules/common/stylix.nix` — Dracula theming.
+- `modules/common/stylix.nix` — Rosé Pine theming.
 - `modules/common/sops.nix` — sops-nix defaults (all hosts); `.sops.yaml` + `secrets/<host>.yaml` hold recipients and encrypted secrets. See `docs/secrets.md`.
 - `modules/programs/fish.nix` — fish shell + aliases (all hosts).
 - `home/mani/default.nix` — home-manager entry; imports the programs below.
@@ -62,9 +62,13 @@ nixflix in `hosts/ajwa/media.nix`; every credential is a sops secret (see `docs/
 
 - Verify WITHOUT activating:
   - nightfury: `nix build .#darwinConfigurations.nightfury.system`
-  - halo: `nix build .#nixosConfigurations.halo.config.system.build.toplevel`
-  - ajwa: `nix build .#nixosConfigurations.ajwa.config.system.build.toplevel`
-  - Shared-module edits (`modules/`, `home/`) → build all hosts.
+  - halo / ajwa: CANNOT be built on nightfury — they are `x86_64-linux`, and
+    derivations missing from cache.nixos.org (halo's AI stack: gufo, ROCm/XRT,
+    lemonade; vendored Rust crates) fail with "platform mismatch" on
+    aarch64-darwin. To check them, build on the host itself: `ssh ts-halo` /
+    `ssh ts-ajwa`, then `nix build .#nixosConfigurations.<host>.config.system.build.toplevel`.
+  - Shared-module edits (`modules/`, `home/`) → build nightfury locally;
+    check halo/ajwa on their own hosts.
 - NEVER run activation (`darwin-rebuild switch`, `nixos-rebuild switch`, or the fish `rebuild`/`rebuild-halo`/`rebuild-ajwa` aliases) unless explicitly asked — it mutates the live machine.
 - Human workflow: fish `rebuild` (per-host switch, defined in `modules/programs/fish.nix`); `rebuild-halo` / `rebuild-ajwa` (macOS: `rebuild-remote <host>` rsyncs `~/dotfiles` there, then `modules/programs/rebuild-remote.sh` runs `git add -A` — rsync skips `.git` and flakes ignore untracked files — and starts the switch in a herdr pane on that host so it survives the SSH session; reattach with `ssh -t ts-<host> herdr`).
 - `nix flake update` is NOT routine — keep the checked-in `flake.lock`.
@@ -76,7 +80,7 @@ nixflix in `hosts/ajwa/media.nix`; every credential is a sops secret (see `docs/
 - Hard-coded LAN IP `10.1.3.246` appears in `home/mani/programs/ssh.nix` (halo Host) and `hosts/halo/llm.nix` (Lemonade `allowedOrigins`) — update together if halo's address changes.
 - SSH private keys live only sops-encrypted in `secrets/ssh.yaml`, decrypted to `~/.ssh/<name>.key` by `home/mani/programs/sops.nix` (`.pub` halves are in `home/mani/programs/ssh.nix`). Never add a plaintext private key/token/secret.
 - Secrets go only in sops (`secrets/<host>.yaml`), referenced via `config.sops.secrets.<name>.path` (nixflix: `{ _secret = …; }`) — never as plaintext in `.nix`, which lands in the world-readable store.
-- Stylix themes everything Dracula; `home/mani/programs/herdr.nix` hand-matches it (no stylix herdr target) — keep in sync.
+- Stylix themes everything Rosé Pine; `home/mani/programs/herdr.nix` hand-matches it (no stylix herdr target) — keep in sync.
 - `home/mani/default.nix` sets `home.homeDirectory` via `lib.mkDefault "/home/mani"`; nightfury overrides with `lib.mkForce "/Users/mani"`.
 - Comments here explain WHY (workarounds / upstream quirks) — preserve that style.
 - `flake.nix` intentionally pins `nix-amd-ai` outside nixpkgs `follows` (re-hash/rebuild reason in its comment) — don't "clean up".

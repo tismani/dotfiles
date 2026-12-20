@@ -1,4 +1,4 @@
-# System-wide Dracula theme via stylix. Shared by every host (NixOS + darwin).
+# System-wide Rosé Pine theme via stylix. Shared by every host (NixOS + darwin).
 #
 # Only cross-platform settings live here. Anything Linux-only (cursor theme,
 # desktop targets) is set in the host that needs it. Because home-manager is a
@@ -17,9 +17,9 @@
     # bumps its release.
     enableReleaseChecks = false;
 
-    # Dracula base16 palette from the tinted-theming collection. Setting this
+    # Rosé Pine base16 palette from the tinted-theming collection. Setting this
     # explicitly means stylix does not need a wallpaper to derive colors.
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/dracula.yaml";
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/rose-pine.yaml";
     polarity = "dark";
 
     fonts = {

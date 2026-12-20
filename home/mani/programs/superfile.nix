@@ -12,7 +12,7 @@
       cd_on_quit = true;
       editor = "hx";
       ignore_missing_fields = true;
-      theme = "dracula";
+      theme = "rose-pine";
     };
 
     # Default superfile keymap (matches src/superfile_config/hotkeys.toml).

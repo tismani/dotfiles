@@ -8,7 +8,7 @@
 
     # Font (FiraCode Nerd Font Mono @ 13) and background opacity are set by
     # stylix — see modules/common/stylix.nix (fonts.sizes.terminal /
-    # opacity.terminal). Colours come from the stylix Dracula theme.
+    # opacity.terminal). Colours come from the stylix Rosé Pine theme.
 
     keybindings = {
       "ctrl+c" = "copy_or_interrupt";
@@ -20,7 +20,7 @@
     settings = {
       cursor_shape = "beam";
       cursor_trail = 1;
-      cursor_trail_color = "#bd93f9"; # Dracula purple
+      cursor_trail_color = "#c4a7e7"; # Rosé Pine iris
 
       window_margin_width = "21";
 
@@ -33,7 +33,7 @@
       shell = "/run/current-system/sw/bin/fish";
     };
 
-    # Colours come from stylix (Dracula). Font/opacity above are explicit and
+    # Colours come from stylix (Rosé Pine). Font/opacity above are explicit and
     # take precedence over stylix's defaults.
 
     # Right-click pastes from clipboard (mouse_map isn't exposed as a HM

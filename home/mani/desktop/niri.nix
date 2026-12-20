@@ -1,6 +1,6 @@
 # Declarative niri configuration. Keybinds drive kitty (terminal) and noctalia
 # (launcher / lock / notifications / bar / wallpaper) over noctalia's IPC.
-# Colours are pulled from the active stylix (Dracula) base16 palette so niri
+# Colours are pulled from the active stylix (Rosé Pine) base16 palette so niri
 # matches the rest of the system.
 { config, pkgs, ... }:
 
@@ -10,7 +10,7 @@ in
 {
   xdg.configFile."niri/config.kdl".text = ''
     // Managed by home-manager (home/mani/desktop/niri.nix).
-    // Colours come from the stylix Dracula base16 palette.
+    // Colours come from the stylix Rosé Pine base16 palette.
 
     input {
         keyboard {

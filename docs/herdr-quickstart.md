@@ -102,7 +102,7 @@ that is what lets an agent open its own panes.
 | `prefix m` zoom | same |
 | copy mode `v` / `y` | same, entered with `prefix [` |
 | `resurrect` + `continuum` | built in, nothing to configure |
-| dracula status bar | the sidebar, themed `dracula` |
+| Rosé Pine status bar | the sidebar, themed `rose-pine` |
 | `prefix M-c` re-root session | `new_cwd = "follow"` does this per pane |
 
 **What was lost:** `vim-tmux-navigator`. herdr has no vim-awareness, so bare

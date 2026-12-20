@@ -25,7 +25,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # System-wide theming (Dracula). Applies to NixOS, nix-darwin and, because
+    # System-wide theming (Rosé Pine). Applies to NixOS, nix-darwin and, because
     # home-manager is wired in as a system module, our home config too.
     stylix = {
       url = "github:nix-community/stylix";
