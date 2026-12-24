@@ -24,8 +24,8 @@ let
   # Every tier on the one agent model, matching opencode's default. The
   # haiku tier matters: Claude Code sends background tasks (summaries,
   # classifications) there, and llama-swap swaps by model ID — pointing it
-  # at gemma would evict the session's model for every background call,
-  # since gemma is only resident beside Qwen Image.
+  # at the task model (Qwen3.6) would evict the session's model for every
+  # background call, since Qwen3.6 is only resident beside Qwen Image.
   model = qwen4;
 in
 {

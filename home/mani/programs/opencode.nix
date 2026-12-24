@@ -4,23 +4,18 @@ let
   inherit (import ../../../hosts/halo/chat-models.nix) qwen4 chatModels;
 
   # Real per-route context windows, mirrored from the --ctx-size / --context
-  # on each server line in hosts/halo/llm.nix. For the two YaRN llama.cpp
-  # routes (Qwen3.6, Qwen3.8-27B) that's the 262144-token KV window, not the
-  # publisher ceiling their advertised capabilities.context carries. Missing
-  # entry = evaluation error, so a new chat model can't silently fall back to
-  # opencode's defaults.
+  # on each server line in hosts/halo/llm.nix. For the YaRN llama.cpp route
+  # (Qwen3.6) that's the 262144-token KV window, not the publisher ceiling
+  # their advertised capabilities.context carries. Missing entry = evaluation
+  # error, so a new chat model can't silently fall back to opencode's defaults.
   contexts = {
-    "Gemma-4-26B-A4B-it-MTP-GGUF" = 262144;
     "Qwen3.6-35B-A3B-MTP-GGUF" = 262144;
-    "Qwen3.8-27B-GGUF" = 262144;
     "Qwen3.8-27B-TURBO-Fable-Cold-Fusion-MTP-GGUF" = 262144;
-    "gufo/Qwen3.8-27B-DFlash2" = 262144;
     "gufo/Qwen3.8-Flash-Next-MTP" = 131072;
     "gufo/DeepSeek-V4-Flash-DSpark" = 262144;
-    "gufo/Inkling-2-Mini-DSpark" = 1048576;
     "gufo/Qwen4-35B-A3B-DFlash2" = 1048576;
     "gufo/Qwen4-35B-A3B-DFlash2-x3" = 524288;
-    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF" = 1048576;
+    "gufo/NemoChonk-Nano-95B-MTP" = 1048576;
   };
 
   # nightfury goes through Caddy over Tailscale (hosts/halo/caddy.nix), like

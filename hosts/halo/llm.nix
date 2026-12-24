@@ -3,9 +3,7 @@
 let
   modelCache = "/home/mani/.cache/huggingface/hub";
   qwen36Dir = "${modelCache}/models--unsloth--Qwen3.6-35B-A3B-MTP-GGUF/snapshots/5bc3e238d916f48a861bac2f8a1990a0e9b7e98d";
-  qwen38Dir = "${modelCache}/models--unsloth--Qwen3.8-27B-GGUF/snapshots/4ca720788d1e01f1bff70c033e0d0028fd02e502";
   qwen38TurboDir = "${modelCache}/models--DavidAU--Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF/snapshots/ceb55042229d17dcf45df52ad84698339e63d4c5";
-  qwen38DFlashDir = "${modelCache}/models--z-lab--Qwen3.8-27B-DFlash2-GGUF/snapshots/2d9571f8ce46e151f61c6499c99dee6079e1d610";
   qwen38FlashNextDir = "${modelCache}/models--unsloth--Qwen3.8-Flash-Next-GGUF/snapshots/38bb39ee97821de2c9009abb7e93950eec396e66";
   deepseekV4Dir = "${modelCache}/models--antirez--deepseek-v4-gguf/snapshots/1cd7b564460821938add0475a60b942c409295e0";
   deepseekV4DSparkDir = "${modelCache}/models--antirez--deepseek-v4-gguf/snapshots/e7f04037032990db0346398d249baf9fb9df1ccc";
@@ -15,21 +13,16 @@ let
   qwen3TtsVoiceDesignDir = "${modelCache}/models--Qwen--Qwen3-TTS-12Hz-1.7B-VoiceDesign/snapshots/5ecdb67327fd37bb2e042aab12ff7391903235d3";
   qwenImage21Dir = "${modelCache}/models--Qwen--Qwen-Image-2.1/snapshots/b3179ad355be050328e483a9dfdd9e60cd62adfa";
   minimaxH3Dir = "${modelCache}/models--MiniMaxAI--MiniMax-H3/snapshots/42ed227ee7df40d41602854ae760620d6eb651fe";
-  nemotronDir = "${modelCache}/models--unsloth--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF/snapshots/f2d3fe3694501008786e81e5f20360cbf715496a";
-  gemmaDir = "${modelCache}/models--unsloth--gemma-4-26B-A4B-it-GGUF/snapshots/c099eb48e663fd284577b04978a94ffccb261841";
   qwen3EmbeddingDir = "${modelCache}/models--Qwen--Qwen3-Embedding-4B-GGUF/snapshots/f4602530db1d980e16da9d7d3a70294cf5c190be";
-  flux2Dir = "${modelCache}/models--city96--FLUX.2-dev-gguf/snapshots/ade5d688ddab0d9cf4a5b01bf4321e01c115020d";
-  flux2VaeDir = "${modelCache}/models--Comfy-Org--flux2-dev/snapshots/ed33133cd56476eac818c0943b6f9419b3e4a3a1";
-  mistralSmall32Dir = "${modelCache}/models--unsloth--Mistral-Small-3.2-24B-Instruct-2506-GGUF/snapshots/b750ec2299225e492f1bd27cab88a0a595fa848f";
-  inklingDir = "${modelCache}/models--unsloth--Inkling-2-Mini-GGUF/snapshots/8078d149286eec7193795413b9e0643da6d11fa1";
   # Revisions are Gufo's own pins from src/models/qwen4_35b_a3b/models.lock.json.
   qwen4Dir = "${modelCache}/models--unsloth--Qwen4-35B-A3B-GGUF/snapshots/400b9113d44de8dfb8541a690aebbeaf8f597d3b";
   qwen4DFlashDir = "${modelCache}/models--gufo-org--Qwen4-35B-A3B-DFlash2-GGUF/snapshots/66d7eb473e4a26ce6331e7cf78a2551b439e341a";
+  # Revision is Gufo's own pin from src/models/nemochonk_nano/models.lock.json.
+  nemochonkDir = "${modelCache}/models--unsloth--NemoChonk-Nano-95B-A7B-Preview-GGUF/snapshots/25d0e9572ce7fec24a70273d1b1e745f5f052290";
 
   gufoPackage = inputs.gufo.packages.x86_64-linux.default;
   gufo = lib.getExe gufoPackage;
   llamaServer = "${pkgs.llama-cpp-rocm}/bin/llama-server";
-  sdServer = "${pkgs.stable-diffusion-cpp-vulkan}/bin/sd-server";
   commonArgs = ''
     --host 127.0.0.1 --port ''${PORT}
     --device ROCm0 --n-gpu-layers all
@@ -77,25 +70,6 @@ let
       };
     };
 
-    "Qwen3.8-27B-GGUF" = {
-      cmd = ''
-        ${llamaServer}
-        ${commonArgs}
-        --ctx-size 262144
-        ${qwenYarnArgs}
-        --model ${qwen38Dir}/Qwen3.8-27B-UD-Q4_K_XL.gguf
-        --mmproj ${qwen38Dir}/mmproj-F16.gguf
-        --alias Qwen3.8-27B-GGUF
-        --spec-type draft-mtp --spec-draft-n-max 3
-      '';
-      capabilities = {
-        "in" = [ "text" "image" ];
-        out = [ "text" ];
-        tools = true;
-        context = 1000000;
-      };
-    };
-
     # DavidAU's TURBO fine-tune of Qwen3.8 27B (Heretic-uncensored, coder
     # tuned, shorter thinking). Q4_K_M because the card warns tool calling
     # degrades below it. Native 262k context, no YaRN. The card recommends 2
@@ -111,30 +85,6 @@ let
         --alias Qwen3.8-27B-TURBO-Fable-Cold-Fusion-MTP-GGUF
         --spec-type draft-mtp --spec-draft-n-max 2
         --temp 0.6 --top-p 0.95 --top-k 20 --min-p 0.0
-      '';
-      capabilities = {
-        "in" = [ "text" "image" ];
-        out = [ "text" ];
-        tools = true;
-        context = 262144;
-      };
-    };
-
-    "gufo/Qwen3.8-27B-DFlash2" = {
-      checkEndpoint = "/ready";
-      cmd = ''
-        ${gufo} serve
-        --host 127.0.0.1 --port ''${PORT} --sessions 1
-        llm
-        --model ${qwen38Dir}/Qwen3.8-27B-UD-Q4_K_XL.gguf
-        --mmproj ${qwen38Dir}/mmproj-BF16.gguf
-        --served-model-name gufo/Qwen3.8-27B-DFlash2
-        --context 262144
-        --think off
-        --temperature 0.8 --top-k 40 --top-p 0.95 --min-p 0.05
-        --speculative dflash2
-        --dflash-model ${qwen38DFlashDir}/Qwen3.8-27B-DFlash2-Q4_K_M.gguf
-        --draft-policy adaptive
       '';
       capabilities = {
         "in" = [ "text" "image" ];
@@ -165,40 +115,6 @@ let
       };
     };
 
-    # Thinking Machines' 26B looped MoE (5.4B effective), built into Gufo
-    # since v0.37.0 — no extension. Gufo's guide prescribes Unsloth's
-    # UD-Q4_K_XL (it keeps the checkpoint's native NVFP4 experts) plus the
-    # root DSpark drafter and BF16 projector; pass the root
-    # dspark-...-Q8_0.gguf, not the _Old one (extension-era). The drafter
-    # returns exactly the AR tokens, 47 → 59 tok/s on prose. Native 1M
-    # context is mapped on demand (32 KiB/token for the eight global
-    # attention visits, only as conversations grow). Sampler stays at
-    # gufo's default, which is the upstream generation_config (temp 1, no
-    # truncation). Thinking left on at the template default (effort high);
-    # the model cannot fully switch it off. --max-request-bytes is
-    # serve-level: the 8 MiB default would 413 Open WebUI's base64 image
-    # attachments.
-    "gufo/Inkling-2-Mini-DSpark" = {
-      checkEndpoint = "/ready";
-      cmd = ''
-        ${gufo} serve
-        --host 127.0.0.1 --port ''${PORT} --sessions 1
-        --max-request-bytes 268435456
-        llm
-        --model ${inklingDir}/Inkling-2-Mini-UD-Q4_K_XL.gguf
-        --mmproj ${inklingDir}/mmproj-BF16.gguf
-        --dspark-model ${inklingDir}/dspark-Inkling-2-Mini-Q8_0.gguf
-        --served-model-name gufo/Inkling-2-Mini-DSpark
-        --context 1048576
-      '';
-      capabilities = {
-        "in" = [ "text" "image" ];
-        out = [ "text" ];
-        tools = true;
-        context = 1048576;
-      };
-    };
-
     # Qwen4 35B-A3B: 40-layer MoE (256 experts, 8 routed), the qwen4exp
     # architecture Flash-Next uses. Built into Gufo since its December 7 2026
     # merge — the flake-pinned rev already has it, so no input bump. DFlash2 is
@@ -209,7 +125,7 @@ let
     # 10 full-attention layers (full_attention_interval 4 over 40) x 2 KV heads
     # x 256 head width is about 20 KiB/token, so a full context is ~20 GiB of
     # KV. Sampler and thinking stay at Gufo's defaults (thinking on, `high`
-    # effort), as on Inkling and Flash-Next. --max-request-bytes is serve-level:
+    # effort), as on Flash-Next. --max-request-bytes is serve-level:
     # the 8 MiB default would 413 Open WebUI's base64 image attachments.
     "gufo/Qwen4-35B-A3B-DFlash2" = {
       checkEndpoint = "/ready";
@@ -262,6 +178,41 @@ let
         out = [ "text" ];
         tools = true;
         context = 524288;
+      };
+    };
+
+    # Mistral 5 Nano (NemoChonk-Nano-95B-A7B): 95.2B-total / 6.7B-active MoE
+    # with a GDP linear-attention hybrid and MXFP4 routed experts. Native in
+    # gufo since v0.44.0 (the nemochonk_nano extension), running Unsloth's
+    # UD-Q4_K_XL GGUF as-is: gufo is given shard 1 and discovers shard 2. The
+    # model's own MTP layer is the drafter (~62 against ~36 tok/s single-user
+    # on Strix Halo). KV and indexer rows are demand-mapped and the sparse
+    # indexer keeps the top 2,048 keys per query, so the native 1M context
+    # adds little beyond the ~56 GiB of weights (46.1 + 3.6 GiB shards, 3.3
+    # GiB MTP, 3.1 GiB projector). Thinking is the model's own decision
+    # (reasoning_effort low/high/max, default high); the sampler stays at
+    # gufo's default, the checkpoint's generation_config. --max-request-bytes
+    # is serve-level: the 8 MiB default would 413 Open WebUI's base64 image
+    # attachments.
+    "gufo/NemoChonk-Nano-95B-MTP" = {
+      checkEndpoint = "/ready";
+      cmd = ''
+        ${gufo} serve
+        --host 127.0.0.1 --port ''${PORT} --sessions 1
+        --max-request-bytes 268435456
+        llm
+        --model ${nemochonkDir}/UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf
+        --mmproj ${nemochonkDir}/mmproj-BF16.gguf
+        --speculative mtp
+        --mtp-model ${nemochonkDir}/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf
+        --served-model-name gufo/NemoChonk-Nano-95B-MTP
+        --context 1048576
+      '';
+      capabilities = {
+        "in" = [ "text" "image" ];
+        out = [ "text" ];
+        tools = true;
+        context = 1048576;
       };
     };
 
@@ -392,81 +343,6 @@ let
       };
     };
 
-    "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF" = {
-      cmd = ''
-        ${llamaServer}
-        ${commonArgs}
-        --ctx-size 1048576
-        --model ${nemotronDir}/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-UD-Q4_K_XL.gguf
-        --alias NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF
-        --spec-type draft-mtp --spec-draft-n-max 3
-      '';
-      capabilities = {
-        "in" = [ "text" ];
-        out = [ "text" ];
-        tools = true;
-        context = 1048576;
-      };
-    };
-
-    "Gemma-4-26B-A4B-it-MTP-GGUF" = {
-      cmd = ''
-        ${llamaServer}
-        ${commonArgs}
-        --ctx-size 262144
-        --model ${gemmaDir}/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf
-        --mmproj ${gemmaDir}/mmproj-F16.gguf
-        --alias Gemma-4-26B-A4B-it-MTP-GGUF
-        --spec-type draft-mtp --spec-draft-n-max 3
-        --model-draft ${gemmaDir}/mtp-gemma-4-26B-A4B-it.gguf
-        --device-draft ROCm0 --n-gpu-layers-draft all
-        --cache-type-k-draft q4_0 --cache-type-v-draft q4_0
-      '';
-      capabilities = {
-        "in" = [ "text" "image" ];
-        out = [ "text" ];
-        tools = true;
-        context = 262144;
-      };
-    };
-
-    # FLUX.2 [dev] (32B flow transformer, non-commercial license) with
-    # Mistral Small 3.2 24B as its text encoder. gufo's image backend only
-    # serves Qwen Image, so this runs on stable-diffusion.cpp, which has
-    # OpenAI /v1/images routes. The official BFL repo is gated and bf16 is
-    # ~64 GB + ~48 GB encoder, so this uses the GGUFs sd.cpp's docs point
-    # to: city96's Q8_0 transformer, unsloth's Q8_0 Mistral, and Comfy-Org's
-    # ungated copy of the VAE. cfg-scale 1 because guidance is distilled;
-    # --guidance 4 is the model card's default. Steps are 28, not the
-    # card's 50: on Vulkan a 1024x1024 step takes ~32.7 s, so 50 steps took
-    # 1645 s, too close to a 1800 s client timeout.
-    # Vulkan, not ROCm: sd.cpp's ROCm build (master-874) aborts on the first
-    # request when most of GTT is free ("model manager cannot make enough
-    # memory available ... available 0.00 MB device", then a GGML_ASSERT);
-    # --max-vram and --params-backend/--eager-load did not help.
-    # --vae-conv-direct cuts Vulkan's VAE decode from ~39 s to ~2 s (SDXL).
-    "FLUX.2-dev" = {
-      checkEndpoint = "/v1/models";
-      cmd = ''
-        ${sdServer}
-        --listen-ip 127.0.0.1 --listen-port ''${PORT}
-        --diffusion-model ${flux2Dir}/flux2-dev-Q8_0.gguf
-        --llm ${mistralSmall32Dir}/Mistral-Small-3.2-24B-Instruct-2506-Q8_0.gguf
-        --vae ${flux2VaeDir}/split_files/vae/flux2-vae.safetensors
-        --backend Vulkan0
-        --diffusion-fa --vae-conv-direct
-        --width 1024 --height 1024
-        --steps 28 --cfg-scale 1.0 --guidance 4.0
-        --sampling-method euler
-        --seed -1
-      '';
-      capabilities = {
-        "in" = [ "text" ];
-        out = [ "image" ];
-        context = 512;
-      };
-    };
-
     # Open WebUI's RAG embedder. Not commonArgs: those chat flags (--parallel
     # 1, 512-token ubatch, q8 KV) would truncate or serialize batched
     # embedding requests. Non-causal pooling needs each input to fit in one
@@ -497,8 +373,8 @@ let
   };
 
   # Models whose server answers GET /metrics in llama.cpp's Prometheus format:
-  # llama-server started with --metrics, and gufo's `llm` mode. sd-server and
-  # gufo's asr/tts/image/video modes don't, so they aren't scraped.
+  # llama-server started with --metrics, and gufo's `llm` mode. Gufo's
+  # asr/tts/image/video modes don't, so they aren't scraped.
   metricsModels = lib.attrNames (lib.filterAttrs (_: m:
     let args = lib.splitString "\n" m.cmd;
     in lib.hasInfix "--metrics" m.cmd || lib.elem "llm" args
@@ -526,24 +402,19 @@ let
       use = "matrix";
       settings.matrix = {
         vars = {
-          u = "gufo/Qwen3.8-27B-DFlash2";
           uf = "gufo/Qwen3.8-Flash-Next-MTP";
           ud = "gufo/DeepSeek-V4-Flash-DSpark";
-          ink = "gufo/Inkling-2-Mini-DSpark";
           u4 = "gufo/Qwen4-35B-A3B-DFlash2";
           u4x3 = "gufo/Qwen4-35B-A3B-DFlash2-x3";
+          nk = "gufo/NemoChonk-Nano-95B-MTP";
           ua = "gufo/Qwen3-ASR-1.7B";
           utb = "gufo/Qwen3-TTS-12Hz-1.7B-Base";
           utc = "gufo/Qwen3-TTS-12Hz-1.7B-CustomVoice";
           utv = "gufo/Qwen3-TTS-12Hz-1.7B-VoiceDesign";
           ui = "gufo/Qwen-Image-2.1";
-          f2 = "FLUX.2-dev";
           uv = "minimax-h3";
           q36 = "Qwen3.6-35B-A3B-MTP-GGUF";
-          q38 = "Qwen3.8-27B-GGUF";
           qt = "Qwen3.8-27B-TURBO-Fable-Cold-Fusion-MTP-GGUF";
-          n = "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF";
-          g = "Gemma-4-26B-A4B-it-MTP-GGUF";
           e = "Qwen3-Embedding-4B-GGUF";
         };
         # The embedder (~4.3 GiB Q8 weights plus a small KV cache) may stay
@@ -552,16 +423,13 @@ let
         # weights + MTP) left only ~2-3 GiB of host RAM with the embedder
         # beside it and pushed Open WebUI and llama-swap into swap; its context
         # is also capped at 131072 to shrink the KV cache. Subset semantics
-        # keep "& e" optional: it is never preloaded. The Gemma + Qwen Image
-        # measurement in docs/halo-dual-model-memory.md predates the embedder.
+        # keep "& e" optional: it is never preloaded. The Qwen3.6 + Qwen Image
+        # pairing in docs/halo-dual-model-memory.md is estimated from the
+        # historical Gemma measurement and awaits re-measurement.
         evict_costs.e = 1;
         sets = {
-          "gufo-qwen38" = "u & e";
           "gufo-flash-next" = "uf";
           "gufo-deepseek" = "ud";
-          # ~18 GiB of weights (main + projector + drafter): the embedder
-          # fits beside it within the pair budget.
-          "gufo-inkling" = "ink & e";
           # ~35 GiB of files (33.75 GiB Q4 target shards + 0.84 GiB BF16
           # projector + 0.22 GiB drafter): the embedder fits beside it inside
           # the 87 GiB pair budget, leaving room for on-demand KV.
@@ -569,16 +437,22 @@ let
           # Same files as gufo-qwen4 plus up to ~30 GiB of on-demand KV
           # (3 x 512K): ~72 GiB worst case with the embedder.
           "gufo-qwen4-x3" = "u4x3 & e";
+          # ~56 GiB of weights (46.1 + 3.6 GiB Q4 shards, 3.3 GiB MTP sidecar,
+          # 3.1 GiB projector) plus demand-mapped KV and indexer rows: the
+          # embedder fits beside it inside the 87 GiB pair budget.
+          "gufo-nemochonk" = "nk & e";
           "gufo-asr" = "ua & e";
           "gufo-tts-base" = "utb & e";
           "gufo-tts-custom-voice" = "utc & e";
           "gufo-tts-voice-design" = "utv & e";
-          "gufo-image-gemma" = "ui & g & e";
-          # ~57 GiB of Q8 weights before compute buffers: too large to sit
-          # beside Gemma within the 87 GiB pair budget, so only the embedder.
-          "sd-flux2" = "f2 & e";
+          # Qwen3.6 (~27.1 GiB measured GTT alone) beside Qwen Image (~32.04
+          # GiB incremental peak, docs/halo-dual-model-memory.md): ~59 GiB
+          # estimated, inside the 87 GiB pair budget with the embedder.
+          # Mirrors the validated Gemma + Qwen Image design; awaits
+          # re-measurement.
+          "gufo-image-qwen36" = "ui & q36 & e";
           "gufo-video" = "uv";
-          "gguf-pairs" = "((q36 & q38) | (q36 & n) | (q36 & g) | (q38 & n) | (q38 & g) | (n & g) | (qt & q36) | (qt & q38) | (qt & n) | (qt & g)) & e";
+          "gguf-pairs" = "(q36 & qt) & e";
         };
       };
     };
@@ -611,9 +485,6 @@ in
       ];
       models = [
         "Qwen3.6-35B-A3B-MTP-GGUF"
-        "Qwen3.8-27B-GGUF"
-        "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF"
-        "Gemma-4-26B-A4B-it-MTP-GGUF"
       ];
       settings = {
         ctx_size = 262144;

@@ -3,6 +3,13 @@
 Initial GGUF measurement date: 2026-09-22. Qwen Image concurrency validation:
 2026-09-27. No Nix configuration was activated during either evaluation.
 
+Status (2026-12-24): the Gemma, Nemotron, stock Qwen3.8, and Halogen routes
+measured here have since been removed from the catalog; their rows are
+historical. The current image pairing is Qwen3.6 + Qwen Image
+(`gufo-image-qwen36`), estimated below from the measured Qwen3.6 (~27.1 GiB)
+and Qwen Image (~32.04 GiB incremental peak) figures at roughly ~59 GiB
+against the 87 GiB budget. It awaits re-measurement.
+
 ## Observed platform
 
 - 134,309,466,112 bytes system RAM (124.2 GiB); baseline available RAM was
@@ -108,8 +115,9 @@ concurrent Gemma workloads until measured separately.
 
 ## Recommendation and follow-up
 
-Qwen Image may be paired only with Gemma, within the validated `1024x1024`
-generation boundary; all other Gufo routes remain singletons. Halogen is not
-part of the configured catalog; use Gufo's Qwen3.8 Flash-Next route instead.
-Rebuild Halo to verify matrix generation, but do not treat a build as
-authorization to activate the configuration.
+Qwen Image may be paired only with Qwen3.6 (`gufo-image-qwen36`), within the
+`1024x1024` generation boundary; the pairing is an estimate from the
+measurements above and awaits re-measurement. All other Gufo routes remain
+singletons. Halogen is not part of the configured catalog; use Gufo's
+Qwen3.8 Flash-Next route instead. Rebuild Halo to verify matrix generation,
+but do not treat a build as authorization to activate the configuration.

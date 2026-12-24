@@ -18,7 +18,7 @@ User `mani`, checkout `~/dotfiles`, remote `https://github.com/tismani/dotfiles.
 - `hosts/halo/configuration.nix` — NixOS host entry; imports the halo modules below.
 - `hosts/halo/llm.nix` — llama-swap + Lemonade/NPU stack (see AI stack).
 - `hosts/halo/openwebui.nix` — Open WebUI + SearXNG; `hosts/halo/openwebui/` holds Open WebUI Tools.
-- `hosts/halo/chat-models.nix` — chat model list (`gemma`, `chatModels`) shared by Open WebUI and opencode.
+- `hosts/halo/chat-models.nix` — chat model list (`qwen4`, `qwen36`, `chatModels`) shared by Open WebUI, opencode and claude-halo.
 - `hosts/halo/caddy.nix` — Caddy (cloudflare DNS plugin) serving `<name>.halo.tismani.com` from one wildcard cert; token from sops `cloudflare/api_token` (`secrets/halo.yaml`). Add `<name> = <port>;` to `proxied`; needs a Cloudflare `*.halo.tismani.com` record (DNS only) → halo's Tailscale IP `100.76.51.89` (tailnet + shared users only; shared users limited to `halo:443` in the Tailscale policy). The plugin `hash` must be refreshed (fakeHash + build on halo) when its version changes.
 - `hosts/halo/monitoring.nix` — Prometheus (loopback :9090, 90d) + node_exporter (loopback :9100, `drm` for amdgpu) + Grafana (loopback :3000 → `grafana.halo.tismani.com`; admin password/secret key from sops `grafana/*`). Per-model llama.cpp metrics are scraped via `/upstream/<model>/metrics`; `upstream.ignorePaths` in `llm.nix` stops scrapes from loading models. Dashboards are provisioned read-only from `hosts/halo/grafana/llm.json` + pinned grafana.com 1860.
 - `hosts/halo/desktop.nix`, `hosts/halo/flatpak.nix`, `hosts/halo/power.nix` — host extras.

@@ -326,8 +326,8 @@ systemctl status llama-swap --no-pager
 
 llama-swap serves the OpenAI-compatible API at `http://halo:9292/v1`, without
 authentication. Its port is open on all interfaces, including the local network and overlay
-networks. The configured Qwen3.6, Qwen3.8, Nemotron, and Gemma GGUF models load
-on demand; llama-swap keeps only one of them resident at a time.
+networks. The configured Qwen3.6 and Qwen3.8 TURBO GGUF models load on demand;
+llama-swap keeps only one of them resident at a time.
 
 Follow [Halo LLM gateway setup](halo-llm.md) for cache ownership, model paths,
 and the post-deployment load and swap checks.

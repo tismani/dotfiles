@@ -9,8 +9,8 @@ Halo runs Open WebUI as a native NixOS service, defined in
 
 | Feature | Backend (llama-swap route) | Open WebUI setting |
 | --- | --- | --- |
-| Chat | Gemma 4 (default), Qwen3.6, Qwen3.8, Qwen3.8 TURBO, gufo Qwen3.8 DFlash2, gufo Flash-Next, gufo DeepSeek V4, Nemotron | `OPENAI_API_CONFIGS.model_ids` |
-| Title, tags, follow-ups, image prompts | `Gemma-4-26B-A4B-it-MTP-GGUF` | `TASK_MODEL_EXTERNAL` |
+| Chat | gufo Qwen4 35B DFlash2 x3 (default), Qwen3.6, Qwen3.8 TURBO, gufo Flash-Next, gufo DeepSeek V4, gufo Qwen4 35B DFlash2, gufo NemoChonk Nano | `OPENAI_API_CONFIGS.model_ids` |
+| Title, tags, follow-ups, image prompts | `Qwen3.6-35B-A3B-MTP-GGUF` | `TASK_MODEL_EXTERNAL` |
 | Image generation and editing | `gufo/Qwen-Image-2.1`, 1024x1024 | `IMAGE_*`, `IMAGES_*` |
 | Video generation | `minimax-h3` via `/upstream/minimax-h3/v1` | **MiniMax H3 Video** Tool (see below) |
 | Document embeddings | `Qwen3-Embedding-4B-GGUF` | `RAG_EMBEDDING_*` |
@@ -22,15 +22,16 @@ Halo runs Open WebUI as a native NixOS service, defined in
 The chat picker lists only chat models. Image, speech, embedding, and video
 routes are not chat models. Selecting one would send `/v1/chat/completions`,
 which those Gufo servers reject. When adding or removing a llama-swap chat
-model, also update `chatModels` in `hosts/halo/openwebui.nix`.
+model, also update `chatModels` in `hosts/halo/chat-models.nix`.
 
 ### Model residency
 
-Gemma is both the default chat model and the task model because llama-swap's
-matrix lets only Gemma stay resident beside Qwen Image (`gufo-image-gemma`).
-Generating an image from a Gemma chat therefore does not evict anything. With
-any other chat model, image generation evicts it and Gemma loads to write the
-image prompt.
+The default chat model is the Qwen4 x3 agent route. The task model is Qwen3.6,
+the only chat model llama-swap's matrix keeps resident beside Qwen Image
+(`gufo-image-qwen36`). Generating an image from a Qwen4 chat therefore evicts
+Qwen4 and loads Qwen3.6 to write the image prompt; Qwen4 reloads for the
+reply. This mirrors the old Gemma design, which behaved the same for every
+non-Gemma chat.
 
 The embedder may stay resident beside every set except DeepSeek and MiniMax
 H3. MiniMax H3 always runs alone, so a video request unloads the calling chat
@@ -61,11 +62,11 @@ Open WebUI keeps Tools in `webui.db`, so this step cannot be done by Nix.
 1. **Workspace > Tools > + (Create)**, then paste the contents of
    [`hosts/halo/openwebui/minimax_video.py`](../hosts/halo/openwebui/minimax_video.py).
    Save it with the ID `minimax_video`.
-2. **Workspace > Models**, edit `Gemma-4-26B-A4B-it-MTP-GGUF`, tick
+2. **Workspace > Models**, edit `gufo/Qwen4-35B-A3B-DFlash2-x3`, tick
    **MiniMax H3 Video** under Tools, and save. Other chat models can enable it
    per chat from the **+** menu.
-3. Ask Gemma for a video, for example "make a 5-second video of a red fox
-   walking through snow". The tool shows progress while H3 loads and
+3. Ask the default model for a video, for example "make a 5-second video of a
+   red fox walking through snow". The tool shows progress while H3 loads and
    generates. A cold H3 load takes several minutes.
 
 The finished MP4 is embedded in the chat as a data URI. Open WebUI renders
@@ -75,14 +76,15 @@ WebUI's file store with a **Download MP4** link, because Gufo deletes its own
 job artifacts after one hour. The tool's valves set the canvas (`512x512` or
 `1344x768`), the timeout, and the largest size that is embedded inline.
 
-After pasting a newer version of the file, keep the same tool ID so the Gemma
+After pasting a newer version of the file, keep the same tool ID so the
 model's attachment remains.
 
 ### Using images
 
-Turn on **Image** in the chat input's feature toggles. Gemma then calls the
-native `generate_image` or `edit_image` tool. Only `1024x1024` text-to-image
-generation has passed the concurrent Gemma + Qwen Image memory test.
+Turn on **Image** in the chat input's feature toggles. The chat model then
+calls the native `generate_image` or `edit_image` tool. Only `1024x1024`
+text-to-image is covered by the residency design; the Qwen3.6 + Qwen Image
+pair replaced the validated Gemma pairing and awaits re-measurement.
 Image editing and larger sizes still need to be validated
 (see [`halo-dual-model-memory.md`](halo-dual-model-memory.md)).
 

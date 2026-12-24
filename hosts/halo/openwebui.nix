@@ -10,11 +10,12 @@ let
   # Chat routes live in ./chat-models.nix, shared with opencode. Image,
   # speech, embedding and video routes are wired below through Open WebUI's
   # dedicated image, audio and RAG settings instead (video: ./openwebui/).
-  inherit (import ./chat-models.nix) gemma chatModels;
+  inherit (import ./chat-models.nix) qwen36 qwen4 chatModels;
 
   imageModel = "gufo/Qwen-Image-2.1";
-  # Only 1024x1024 text-to-image has been validated resident beside Gemma
-  # (docs/halo-dual-model-memory.md).
+  # Only 1024x1024 text-to-image is covered by the residency design. The
+  # Qwen3.6 + Qwen Image pair mirrors the validated Gemma pairing
+  # (docs/halo-dual-model-memory.md); it awaits re-measurement.
   imageSize = "1024x1024";
 
   secretsDir = "/var/lib/open-webui-secrets";
@@ -91,12 +92,14 @@ in
         };
       };
 
-      # Gemma is the only chat model llama-swap keeps resident beside Qwen
-      # Image (matrix set gufo-image-gemma), so it is both the default chat
-      # model and the task model. Using another task model would evict the
-      # image server every time a title or image prompt is generated.
-      DEFAULT_MODELS = gemma;
-      TASK_MODEL_EXTERNAL = gemma;
+      # Qwen4 x3 is the default chat model (the agent workhorse). Qwen3.6 is
+      # the task model (titles, tags, follow-ups, image prompts) and the only
+      # chat model llama-swap keeps resident beside Qwen Image (matrix set
+      # gufo-image-qwen36), so generating an image from a Qwen4 chat swaps the
+      # chat model for the task model and back — the same behavior the old
+      # Gemma design had for every non-Gemma chat.
+      DEFAULT_MODELS = qwen4;
+      TASK_MODEL_EXTERNAL = qwen36;
       ENABLE_TITLE_GENERATION = "True";
       ENABLE_TAGS_GENERATION = "True";
       ENABLE_FOLLOW_UP_GENERATION = "True";
@@ -121,7 +124,7 @@ in
       };
 
       # Image generation: Qwen Image through llama-swap's /v1/images routes.
-      # Gemma (the task model) rewrites the user's request into the prompt.
+      # The task model (Qwen3.6) rewrites the user's request into the prompt.
       ENABLE_IMAGE_GENERATION = "True";
       IMAGE_GENERATION_ENGINE = "openai";
       IMAGES_OPENAI_API_BASE_URL = llamaSwap;
@@ -133,7 +136,8 @@ in
       IMAGE_URL_RESPONSE_MODELS_REGEX_PATTERN = "^gpt-image";
 
       # Image editing uses Gufo's /v1/images/edits on the same server. Unlike
-      # generation, editing has not been memory-validated beside Gemma.
+      # generation, editing has not been memory-validated beside the task
+      # model.
       ENABLE_IMAGE_EDIT = "True";
       IMAGE_EDIT_ENGINE = "openai";
       IMAGES_EDIT_OPENAI_API_BASE_URL = llamaSwap;
