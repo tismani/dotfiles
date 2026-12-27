@@ -158,7 +158,7 @@
       "vivaldi"
       "kitty"
      	"wezterm"
-     	"raycast"
+     	"tinycast"
      	"octarine"
       "stats"
       "vorssaint"
