@@ -8,7 +8,6 @@
   imports = [ ./programs ];
 
   home.packages = with pkgs; [
-    neovim
     python3
   ];
 
