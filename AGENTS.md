@@ -61,12 +61,12 @@ nixflix in `hosts/ajwa/media.nix`; every credential is a sops secret (see `docs/
 ## Build / verify / activate
 
 - Verify WITHOUT activating:
-  - nightfury: `nix build .#darwinConfigurations.nightfury.system`
+  - nightfury: `nix build --no-link .#darwinConfigurations.nightfury.system`
   - halo / ajwa: CANNOT be built on nightfury — they are `x86_64-linux`, and
     derivations missing from cache.nixos.org (halo's AI stack: gufo, ROCm/XRT,
     lemonade; vendored Rust crates) fail with "platform mismatch" on
     aarch64-darwin. To check them, build on the host itself: `ssh ts-halo` /
-    `ssh ts-ajwa`, then `nix build .#nixosConfigurations.<host>.config.system.build.toplevel`.
+    `ssh ts-ajwa`, then `nix build --no-link .#nixosConfigurations.<host>.config.system.build.toplevel`.
   - Shared-module edits (`modules/`, `home/`) → build nightfury locally;
     check halo/ajwa on their own hosts.
 - NEVER run activation (`darwin-rebuild switch`, `nixos-rebuild switch`, or the fish `rebuild`/`rebuild-halo`/`rebuild-ajwa` aliases) unless explicitly asked — it mutates the live machine.
@@ -84,6 +84,8 @@ nixflix in `hosts/ajwa/media.nix`; every credential is a sops secret (see `docs/
 - `home/mani/default.nix` sets `home.homeDirectory` via `lib.mkDefault "/home/mani"`; nightfury overrides with `lib.mkForce "/Users/mani"`.
 - Comments here explain WHY (workarounds / upstream quirks) — preserve that style.
 - `flake.nix` intentionally pins `nix-amd-ai` outside nixpkgs `follows` (re-hash/rebuild reason in its comment) — don't "clean up".
+- Never create `results/`, output, report, or scratch folders — or `result` symlinks — in this checkout. Generated artifacts go to the session's tmp directory (`$TMPDIR` / `/tmp`); build with `nix build --no-link` (or `-o` into tmp) so no `result` symlink appears in the repo.
+- Never `git commit` or `git push` unless explicitly asked — no auto-commits "for convenience" after edits. Stage only when a workflow needs it (e.g. the remote rebuild script's own `git add -A`).
 
 ## Where changes go
 
