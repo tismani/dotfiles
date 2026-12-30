@@ -11,10 +11,20 @@ let
   # The backends' own ports stay open too; Caddy is added alongside.
   proxied = {
     chat = 8080; # Open WebUI (./openwebui.nix)
-    llm = 9292; # llama-swap, UI at /ui (./llm.nix)
+    llm = 9292; # llama-swap (./llm.nix); /ui blocked below — mani uses :9292 directly
     lemonade = 13305; # Lemonade / lemond (./llm.nix)
     search = 8888; # SearXNG (./openwebui.nix)
     grafana = 3000; # Grafana (./monitoring.nix); Prometheus stays loopback-only
+  };
+
+  # Paths to block per proxied name. Each becomes its own handle block ahead
+  # of the reverse_proxy: handle blocks are exclusive and file-ordered, and
+  # Caddy sorts a top-level `respond` after `handle`, so it would never be
+  # reached. The llama-swap Admin UI is mani-only: shared users get the /v1
+  # API through the proxy, and mani keeps the UI on llama-swap's own :9292,
+  # which is not fronted here.
+  blockedPaths = {
+    llm = [ "/ui" "/ui/*" ];
   };
 in
 {
@@ -36,7 +46,7 @@ in
     # changes the hash: set lib.fakeHash and build on halo to get the new one.
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/cloudflare@v0.2.4" ];
-      hash = "sha256-rpvV/CHi6aqTqJbMtoSDuOUIENkhOdXwbOiXtOkJEmw=";
+      hash = "sha256-i43rOra4tvTQJzl9Zw+yQTLYwt37XxJWzsU9YG9Jev8=";
     };
     environmentFile = config.sops.templates."caddy.env".path;
 
@@ -52,6 +62,15 @@ in
 
       ${lib.concatStrings (lib.mapAttrsToList (name: port: ''
         @${name} host ${name}.${domain}
+        ${lib.optionalString (lib.hasAttr name blockedPaths) ''
+          @${name}-blocked {
+            host ${name}.${domain}
+            path ${lib.concatStringsSep " " (blockedPaths.${name})}
+          }
+          handle @${name}-blocked {
+            respond "blocked" 403
+          }
+        ''}
         handle @${name} {
           reverse_proxy 127.0.0.1:${toString port}
         }
