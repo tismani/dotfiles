@@ -42,7 +42,6 @@
     cargo
     cargo-tauri
     pkg-config
-    claude-code
     postman
     kubectl
     minikube

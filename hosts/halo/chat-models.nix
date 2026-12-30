@@ -1,12 +1,11 @@
-# Chat-capable llama-swap routes, shared by Open WebUI (./openwebui.nix),
-# opencode (home/mani/programs/opencode.nix) and claude-halo
-# (home/mani/programs/claude-halo.nix): opencode can't discover models
-# from /v1/models, so both clients need the list spelled out. Keep in sync
+# Chat-capable llama-swap routes, shared by Open WebUI (./openwebui.nix)
+# and opencode (home/mani/programs/opencode.nix): opencode can't discover
+# models from /v1/models, so it needs the list spelled out. Keep in sync
 # with the `models` attrset in ./llm.nix. Image, speech, embedding and video
 # routes are deliberately absent: selecting one in a chat picker would send
 # /v1/chat/completions, which those Gufo servers reject.
 rec {
-  # opencode's and claude-halo's default chat model, and Open WebUI's default
+  # opencode's default chat model, and Open WebUI's default
   # chat model. Not part of the resident image set (matrix set gufo-qwen4-x3),
   # so a cold first request pays llama-swap's load time.
   qwen4 = "gufo/Qwen4-35B-A3B-DFlash2-x3";

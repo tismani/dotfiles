@@ -165,7 +165,6 @@
       "protonvpn"
       "warp"
       "vlc"
-      "claude"
       "chatgpt"
       "bettertouchtool"
       "coconutbattery"
@@ -174,7 +173,6 @@
       "wifiman"
       "synology-drive"
       "docker-desktop" # virtualisation.docker.enable is not available on nix-darwin
-      "codex"
       "unsloth"
       "rex-app"
       # GUI Herdr; the TUI in home/mani/programs/herdr.nix coexists (separate
@@ -226,7 +224,6 @@
   };
   home-manager.users.mani.home.homeDirectory = lib.mkForce "/Users/mani";
   home-manager.users.mani.programs.opencode.enable = true;
-  home-manager.users.mani.programs.claude-halo.enable = true;
 
   # Terminal stores fonts as archived NSFont objects, so a plain FontSize
   # preference has no effect. Preserve the profiles and resize their fonts.

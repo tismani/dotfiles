@@ -15,11 +15,8 @@
 
   sops.defaultSopsFile = ../../secrets/halo.yaml;
 
-  # opencode talks to llama-swap on loopback (home/mani/programs/opencode.nix);
-  # claude-halo does the same for Claude Code, over its Anthropic route
-  # (home/mani/programs/claude-halo.nix).
+  # opencode talks to llama-swap on loopback (home/mani/programs/opencode.nix).
   home-manager.users.mani.programs.opencode.enable = true;
-  home-manager.users.mani.programs.claude-halo.enable = true;
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
@@ -114,7 +111,6 @@
 
   environment.systemPackages = with pkgs; [
     btop
-    codex
     python3Packages.huggingface-hub # Hugging Face CLI (hf)
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     # Bitwarden is installed as a Flatpak instead (see flatpak.nix) — clipboard
