@@ -30,6 +30,11 @@
       strip_trailing_spaces = "smart";
       confirm_os_window_close = 0;
 
+      # Plain fish while testing the Herdr GUI app (herdr-app cask on
+      # nightfury). To open herdr on start instead: shell =
+      # lib.getExe config.programs.herdr.package, re-adding lib/config to the
+      # module args — the absolute store path because a GUI-launched kitty
+      # only gets launchd's minimal PATH on macOS.
       shell = "/run/current-system/sw/bin/fish";
     };
 

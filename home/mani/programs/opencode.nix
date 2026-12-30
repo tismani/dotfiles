@@ -30,6 +30,10 @@ in
   # Off by default; enabled per host (nightfury, halo), not on ajwa.
   programs.opencode.settings = {
     model = "halo/${qwen4}";
+    # Automatic $SHELL resolution denies fish and falls back to /bin/zsh; an
+    # explicit shell bypasses that. Absolute path: fish isn't in /etc/shells
+    # and the service may run with launchd's minimal PATH.
+    shell = "/run/current-system/sw/bin/fish";
     provider.halo = {
       npm = "@ai-sdk/openai-compatible";
       name = "Halo (llama-swap)";

@@ -177,6 +177,10 @@
       "codex"
       "unsloth"
       "rex-app"
+      # GUI Herdr; the TUI in home/mani/programs/herdr.nix coexists (separate
+      # config dirs). The cask declares auto_updates: the app self-updates and
+      # brew skips it on upgrade.
+      "herdr-app"
     ];
 
     # Homebrew refuses to load formulae from third-party taps unless the tap

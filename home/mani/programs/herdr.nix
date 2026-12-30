@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, lib, ... }:
 
 {
   programs.herdr = {
@@ -35,7 +35,13 @@
       # user — and herdr spawns panes with $SHELL otherwise. Pin fish so panes
       # match kitty/Terminal.app, which force it explicitly too. halo/ajwa
       # already have fish as their login shell; this keeps all hosts identical.
-      terminal.default_shell = "fish";
+      # Absolute store path, not the bare name: herdr can be started from a
+      # context with a minimal PATH (a GUI-launched terminal inherits
+      # launchd's, not the login shell's), and must not need to resolve
+      # "fish" on PATH when it starts the server itself. fish is a system
+      # package on all three hosts, and this config is rewritten on every
+      # switch.
+      terminal.default_shell = lib.getExe pkgs.fish;
 
       # Equivalent of tmux's split-window -c "#{pane_current_path}": new panes,
       # tabs and workspaces inherit the current directory.
