@@ -13,7 +13,8 @@
 
     # Native Strix Halo inference backend. Intentionally NOT following
     # nixpkgs: Gufo pins the ROCm toolchain it qualifies and builds against.
-    gufo.url = "github:gufo-org/gufo";
+    # Pinned to a release tag (not the branch tip); bump per AGENTS.md.
+    gufo.url = "github:gufo-org/gufo/v0.46.0";
 
     nix-darwin = {
       url = "github:nix-darwin/nix-darwin/master";

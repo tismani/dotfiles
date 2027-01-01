@@ -28,6 +28,70 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
+  # Two ISPs with FUP; `use-wifi`/`use-eth` swap which default route carries
+  # traffic. Profiles are found by device type at runtime — no SSIDs in the
+  # repo. Metrics 50/700 straddle NM's per-type autos (100/600): preferred
+  # wins, both stay up for failover. Preferred is reactivated first so an
+  # SSH blip on the last step is harmless.
+  programs.fish = {
+    shellAliases = {
+      use-wifi = "net-pref wifi";
+      use-eth = "net-pref eth";
+    };
+    interactiveShellInit = ''
+      function net-pref --description "Flip the default route between ISPs (FUP juggling): net-pref wifi|eth"
+          set -l target $argv[1]
+          if not contains -- $target wifi eth
+              echo "usage: net-pref (wifi|eth)" >&2
+              return 1
+          end
+
+          # `nmcli -g` emits raw internal type names, not the human-readable ones
+          set -l want 802-11-wireless
+          set -l other 802-3-ethernet
+          if test "$target" = eth
+              set want 802-3-ethernet
+              set other 802-11-wireless
+          end
+
+          # UUID:type pairs are colon-separated; neither contains a colon
+          set -l pref
+          set -l demote
+          for line in (nmcli -g UUID,TYPE connection show --active)
+              set -l f (string split -m 1 : -- $line)
+              if test "$f[2]" = "$want"
+                  set pref $f[1]
+              else if test "$f[2]" = "$other"
+                  set demote $f[1]
+              end
+          end
+
+          if test -z "$pref"
+              echo "net-pref: no active $target connection; connect it first" >&2
+              return 1
+          end
+
+          nmcli connection modify uuid $pref ipv4.route-metric 50 ipv6.route-metric 50
+          or begin
+              echo "net-pref: failed to re-metric the $target profile" >&2
+              return 1
+          end
+          if test -n "$demote"
+              nmcli connection modify uuid $demote ipv4.route-metric 700 ipv6.route-metric 700
+              or return 1
+          end
+
+          nmcli connection up uuid $pref
+          or return 1
+          if test -n "$demote"
+              nmcli connection up uuid $demote
+          end
+
+          ip route show default
+      end
+    '';
+  };
+
   # Set your time zone.
   time.timeZone = "Asia/Riyadh";
 

@@ -83,6 +83,7 @@ nixflix in `hosts/ajwa/media.nix`; every credential is a sops secret (see `docs/
 - `home/mani/default.nix` sets `home.homeDirectory` via `lib.mkDefault "/home/mani"`; nightfury overrides with `lib.mkForce "/Users/mani"`.
 - Comments here explain WHY (workarounds / upstream quirks) — preserve that style.
 - `flake.nix` intentionally pins `nix-amd-ai` outside nixpkgs `follows` (re-hash/rebuild reason in its comment) — don't "clean up".
+- gufo is pinned to a GitHub release (`flake.nix`: `github:gufo-org/gufo/vX.Y.Z`), not the branch tip. Whenever you run a flake update or make any change for halo, check the latest release (`https://api.github.com/repos/gufo-org/gufo/releases/latest`); if it's newer than the pin, tell mani and bump the tag + `nix flake lock --update-input gufo`. New gufo builds from source on halo (no binary cache), so it only lands at a rebuild.
 - Never create `results/`, output, report, or scratch folders — or `result` symlinks — in this checkout. Generated artifacts go to the session's tmp directory (`$TMPDIR` / `/tmp`); build with `nix build --no-link` (or `-o` into tmp) so no `result` symlink appears in the repo.
 - Never `git commit` or `git push` unless explicitly asked — no auto-commits "for convenience" after edits. Stage only when a workflow needs it (e.g. the remote rebuild script's own `git add -A`).
 
